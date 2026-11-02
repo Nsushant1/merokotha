@@ -60,7 +60,10 @@ class FavouritesScreen extends ConsumerWidget {
             ),
           ),
         ),
-        error: (e, _) => MkErrorWidget(message: e.toString()),
+        error: (e, _) => MkErrorWidget(
+          message: e.toString(),
+          onRetry: () => ref.invalidate(favouriteListingsProvider),
+        ),
         data: (listings) {
           if (listings.isEmpty) {
             return MkEmptyState(
@@ -73,34 +76,43 @@ class FavouritesScreen extends ConsumerWidget {
             );
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
-            itemCount: listings.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, i) {
-              if (i == 0) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    '${listings.length} saved ${listings.length == 1 ? 'place' : 'places'}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
-                    ),
+          // Count header lives outside the list (a previous revision
+          // smuggled it in as list item 0, breaking semantics order and
+          // scroll restoration).
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: Text(
+                  '${listings.length} saved ${listings.length == 1 ? 'place' : 'places'}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
                   ),
-                );
-              }
-              final l = listings[i - 1];
-              return ListingRow(
-                listing: l,
-                isFavourited: favIds.contains(l.id),
-                onFavourite: () =>
-                    ref.read(favouriteProvider.notifier).toggle(l),
-                onTap: () =>
-                    context.push(AppRoutes.roomDetail.replaceAll(':id', l.id)),
-              );
-            },
+                ),
+              ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                  itemCount: listings.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (_, i) {
+                    final l = listings[i];
+                    return ListingRow(
+                      listing: l,
+                      isFavourited: favIds.contains(l.id),
+                      onFavourite: () =>
+                          ref.read(favouriteProvider.notifier).toggle(l),
+                      onTap: () => context.push(
+                        AppRoutes.roomDetail.replaceAll(':id', l.id),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),

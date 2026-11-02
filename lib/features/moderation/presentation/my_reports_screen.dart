@@ -8,7 +8,6 @@ import 'package:merokotha/core/i18n/localization.dart';
 import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/core/utils/formatters.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 import 'package:merokotha/features/moderation/data/moderation_repository.dart';
 import 'package:merokotha/shared/models/report_model.dart';
 import 'package:merokotha/shared/widgets/mk_widgets.dart';
@@ -59,7 +58,6 @@ class MyReportsScreen extends ConsumerWidget {
                 );
               },
             ),
-      bottomNavigationBar: const HomeBottomNav(currentIndex: 4),
     );
   }
 }
@@ -82,7 +80,7 @@ class _ReportTile extends StatelessWidget {
         label = 'Resolved';
         break;
       case ReportStatus.dismissed:
-        color = AppColors.grey400;
+        color = AppColors.grey600;
         label = 'Dismissed';
         break;
     }
@@ -134,7 +132,7 @@ class _ReportTile extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             '${report.category} · ${Formatters.timeAgo(report.createdAt)}',
-            style: const TextStyle(fontSize: 12, color: AppColors.grey400),
+            style: const TextStyle(fontSize: 12, color: AppColors.grey600),
           ),
           if (!report.isPending &&
               (report.decisionNote?.isNotEmpty ?? false)) ...[

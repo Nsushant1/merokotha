@@ -154,7 +154,7 @@ class ChatMessageBubble extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: isMe
                   ? Colors.white.withValues(alpha: 0.75)
-                  : AppColors.grey400,
+                  : AppColors.grey600,
             ),
           ),
           if (isMe) ...[

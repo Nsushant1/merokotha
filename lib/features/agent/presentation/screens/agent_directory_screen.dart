@@ -7,7 +7,6 @@ import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/core/i18n/localization.dart';
 import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/features/agent/data/agent_directory_repository.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 import 'package:merokotha/shared/widgets/mk_widgets.dart';
 
 /// Searchable public directory of admin-verified agents.
@@ -42,8 +41,7 @@ class _AgentDirectoryScreenState extends ConsumerState<AgentDirectoryScreen> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: TextField(
               controller: _searchCtrl,
-              onChanged: (v) =>
-                  setState(() => _query = v.trim().toLowerCase()),
+              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
               decoration: InputDecoration(
                 hintText: tr(ref, 'agents_search_hint'),
                 prefixIcon: const Icon(Icons.search_rounded),
@@ -106,7 +104,6 @@ class _AgentDirectoryScreenState extends ConsumerState<AgentDirectoryScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const HomeBottomNav(currentIndex: 4),
     );
   }
 }
@@ -171,7 +168,7 @@ class _AgentTile extends StatelessWidget {
                           agent.location!,
                           style: const TextStyle(
                             fontSize: 12,
-                            color: AppColors.grey400,
+                            color: AppColors.grey600,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

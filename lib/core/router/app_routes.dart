@@ -5,7 +5,6 @@ class AppRoutes {
   static const landing = '/';
 
   // Auth
-  static const splash = '/splash';
   static const login = '/login';
   static const onboarding = '/onboarding';
   static const banned = '/banned';
@@ -13,6 +12,7 @@ class AppRoutes {
   // Shared home + profile — one account browses and posts, no roles.
   static const home = '/home';
   static const profile = '/profile';
+  static const settings = '/settings';
   static const myInquiries = '/my-inquiries';
   static const myReports = '/my-reports';
   static const savedSearches = '/saved-searches';

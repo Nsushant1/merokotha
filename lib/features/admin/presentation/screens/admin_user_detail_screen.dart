@@ -128,7 +128,7 @@ class AdminUserDetailScreen extends ConsumerWidget {
                         user.phone,
                         style: const TextStyle(
                           fontSize: 14,
-                          color: AppColors.grey400,
+                          color: AppColors.grey600,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -348,8 +348,7 @@ class AdminUserDetailScreen extends ConsumerWidget {
                       Navigator.pop(context);
                       ref
                           .read(adminActionProvider.notifier)
-                          .setUserRole(user.id, r)
-                          .then((_) => context.pop());
+                          .setUserRole(user.id, r);
                     },
                   ),
                 ),
@@ -501,7 +500,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: AppColors.grey400),
+          style: const TextStyle(fontSize: 13, color: AppColors.grey600),
         ),
         const Spacer(),
         Text(
@@ -624,7 +623,7 @@ class _AgentApplicationCard extends ConsumerWidget {
                     const SizedBox(height: 4),
                     const Text(
                       'Legacy role-agent account. Ask the user to apply from Profile, or change their role.',
-                      style: TextStyle(fontSize: 12, color: AppColors.grey400),
+                      style: TextStyle(fontSize: 12, color: AppColors.grey600),
                     ),
                   ],
                 ],
@@ -764,7 +763,7 @@ class _RoleBadgeDetail extends StatelessWidget {
         : role == UserRole.agent
         ? AppColors.agentPrimary
         : role == UserRole.superAdmin
-        ? const Color(0xFFB5790E)
+        ? AppColors.warning
         : AppColors.customerPrimary;
     final bg = role == UserRole.owner
         ? AppColors.ownerLight

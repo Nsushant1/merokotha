@@ -17,7 +17,6 @@ import 'package:merokotha/features/auth/data/user_repository.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
 import 'package:merokotha/features/auth/providers/pending_inquiry_provider.dart';
 import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/customer/presentation/widgets/profile_stat_mini.dart';
 import 'package:merokotha/features/owner/providers/owner_providers.dart';
 import 'package:merokotha/shared/models/user_model.dart';
 import 'package:merokotha/shared/widgets/mk_button.dart';
@@ -132,13 +131,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() => _isUploadingPhoto = true);
     try {
       final file = File(picked.path);
-      final target = FirebaseStorage.instance
-          .ref()
-          .child('users/${user.id}/avatar_${DateTime.now().millisecondsSinceEpoch}.jpg');
-      await target.putFile(
-        file,
-        SettableMetadata(contentType: 'image/jpeg'),
+      final target = FirebaseStorage.instance.ref().child(
+        'users/${user.id}/avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',
       );
+      await target.putFile(file, SettableMetadata(contentType: 'image/jpeg'));
       final url = await target.getDownloadURL();
       await ref.read(userRepositoryProvider).updateUser(user.id, {
         'photoUrl': url,
@@ -228,28 +224,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ? () => _changePhoto(user)
                           : null,
                       photoLoading: _isUploadingPhoto,
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ProfileStatMini(
-                            label: tr(ref, 'profile_saved_rooms'),
-                            value: '${favIds.length}',
-                            icon: Icons.favorite_rounded,
-                            color: AppColors.accent,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ProfileStatMini(
-                            label: tr(ref, 'profile_my_listings'),
-                            value: '${myListings.length}',
-                            icon: Icons.house_rounded,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ],
+                      onSettings: () => context.push(AppRoutes.settings),
                     ),
                     const SizedBox(height: 16),
                     _PersonalInfoCard(
@@ -261,8 +236,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       callCtrl: _callCtrl,
                       whatsappCtrl: _whatsappCtrl,
                       hideName: _hideName,
-                      onHideNameChanged: (v) =>
-                          setState(() => _hideName = v),
+                      onHideNameChanged: (v) => setState(() => _hideName = v),
                       isEditing: _isEditing,
                       isSaving: _isSaving,
                       onEditToggle: () =>
@@ -342,26 +316,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       children: [
                         _AgentTile(user: user),
                         const ProfileDivider(),
-                        _LanguageTile(
-                          current: ref.watch(localeProvider),
-                          onChanged: (code) => ref
-                              .read(localeProvider.notifier)
-                              .setLocale(code),
-                        ),
-                        const ProfileDivider(),
                         _LinkAccountsTile(user: user),
-                        const ProfileDivider(),
-                        const ProfileSettingsTile(
-                          icon: Icons.info_outline_rounded,
-                          label: 'App version',
-                          trailing: Text(
-                            '1.0.0',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.grey400,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -417,6 +372,77 @@ class _PersonalInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Collapsed: a single summary row. The full form only expands while
+    // editing, so the screen stays scannable the rest of the time.
+    if (!isEditing) {
+      final details = [phoneCtrl.text.trim(), locationCtrl.text.trim()]
+          .where((s) => s.isNotEmpty)
+          .join('  •  ');
+      return ProfileSectionCard(
+        title: 'Personal information',
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onEditToggle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                      border: Border.all(color: AppColors.border, width: 1),
+                    ),
+                    child: const Icon(
+                      Icons.person_rounded,
+                      size: 20,
+                      color: AppColors.primaryDark,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          nameCtrl.text.trim().isEmpty
+                              ? 'Your profile'
+                              : nameCtrl.text.trim(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.1,
+                            color: AppColors.grey900,
+                          ),
+                        ),
+                        if (details.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            details,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.grey600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  TextButton(onPressed: onEditToggle, child: const Text('Edit')),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return ProfileSectionCard(
       title: 'Personal information',
       children: [
@@ -509,32 +535,6 @@ class _PersonalInfoCard extends StatelessWidget {
   }
 }
 
-/// Working English/Nepali language switcher (replaces the old placeholder).
-class _LanguageTile extends StatelessWidget {
-  final String current;
-  final ValueChanged<String> onChanged;
-  const _LanguageTile({required this.current, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return ProfileSettingsTile(
-      icon: Icons.language_rounded,
-      label: 'Language',
-      trailing: SegmentedButton<String>(
-        style: SegmentedButton.styleFrom(
-          visualDensity: VisualDensity.compact,
-        ),
-        segments: const [
-          ButtonSegment(value: 'en', label: Text('EN')),
-          ButtonSegment(value: 'ne', label: Text('ने')),
-        ],
-        selected: {current},
-        onSelectionChanged: (s) => onChanged(s.first),
-      ),
-    );
-  }
-}
-
 /// Google/email provider linking. Both methods share one Firebase UID.
 class _LinkAccountsTile extends ConsumerStatefulWidget {
   final UserModel user;
@@ -547,8 +547,7 @@ class _LinkAccountsTile extends ConsumerStatefulWidget {
 class _LinkAccountsTileState extends ConsumerState<_LinkAccountsTile> {
   bool _busy = false;
 
-  List<String> get _linked =>
-      ref.read(authRepositoryProvider).linkedProviders;
+  List<String> get _linked => ref.read(authRepositoryProvider).linkedProviders;
   bool get _hasGoogle => _linked.contains('google.com');
   bool get _hasEmail => _linked.contains('password');
 
@@ -606,8 +605,7 @@ class _LinkAccountsTileState extends ConsumerState<_LinkAccountsTile> {
                   labelText: 'Email',
                   border: OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    Validators.required(v, fieldName: 'Email'),
+                validator: (v) => Validators.required(v, fieldName: 'Email'),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -617,8 +615,9 @@ class _LinkAccountsTileState extends ConsumerState<_LinkAccountsTile> {
                   labelText: 'Password (min 6 chars)',
                   border: OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    (v == null || v.length < 6) ? 'At least 6 characters' : null,
+                validator: (v) => (v == null || v.length < 6)
+                    ? 'At least 6 characters'
+                    : null,
               ),
             ],
           ),
@@ -689,7 +688,7 @@ class _LinkAccountsTileState extends ConsumerState<_LinkAccountsTile> {
             )
           : Text(
               label.isEmpty ? 'None' : label,
-              style: const TextStyle(fontSize: 13, color: AppColors.grey400),
+              style: const TextStyle(fontSize: 13, color: AppColors.grey600),
             ),
       onTap: () {
         if (_busy) return;

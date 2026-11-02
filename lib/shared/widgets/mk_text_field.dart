@@ -22,6 +22,7 @@ class MkTextField extends StatelessWidget {
   final VoidCallback? onTap;
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
+  final bool autofocus;
 
   const MkTextField({
     super.key,
@@ -43,6 +44,7 @@ class MkTextField extends StatelessWidget {
     this.onTap,
     this.focusNode,
     this.textInputAction,
+    this.autofocus = false,
   });
 
   @override
@@ -75,6 +77,7 @@ class MkTextField extends StatelessWidget {
           onTap: onTap,
           focusNode: focusNode,
           textInputAction: textInputAction,
+          autofocus: autofocus,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w400,

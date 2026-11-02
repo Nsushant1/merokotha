@@ -155,17 +155,6 @@ class AdminRepository {
         .map((s) => s.docs.map((d) => ListingModel.fromSnapshot(d)).toList());
   }
 
-  Stream<List<ListingModel>> watchPendingListings() {
-    return _listings
-        .where(
-          'verificationStatus',
-          isEqualTo: VerificationStatus.pending.name,
-        )
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((s) => s.docs.map((d) => ListingModel.fromSnapshot(d)).toList());
-  }
-
   Stream<List<AgentApplicationModel>> watchPendingAgentApplications() {
     return _db
         .collection('agentApplications')
@@ -188,35 +177,9 @@ class AdminRepository {
     });
   }
 
-  /// Admin listing review: verify or reject with a reason. Appends a shared
-  /// audit entry so the decision history is visible across admin screens.
-  Future<void> reviewListing({
-    required String listingId,
-    required bool approved,
-    String? reason,
-    required String decidedBy,
-  }) async {
-    await _listings.doc(listingId).update({
-      'verificationStatus': approved
-          ? VerificationStatus.verified.name
-          : VerificationStatus.rejected.name,
-      'reviewReason': reason,
-      'reviewedBy': decidedBy,
-      'reviewedAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    await _db.collection('moderationHistory').add({
-      'targetType': 'listing',
-      'targetId': listingId,
-      'action': approved ? 'verified' : 'rejected',
-      'note': reason,
-      'decidedBy': decidedBy,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-  }
-
-  /// Suspend a listing (e.g. from report review) or restore it to active.
-  /// Restoring returns the listing to pending review.
+  /// Manage a listing: suspend / restore / status / delete. Every decision
+  /// is audit-logged to the shared moderation history. There is no
+  /// approve/reject step — rooms publish with no admin review.
   Future<void> setListingSuspended(
     String listingId,
     bool suspended, {
@@ -231,7 +194,7 @@ class AdminRepository {
       if (suspended) 'reviewedBy': decidedBy,
       if (suspended) 'reviewedAt': FieldValue.serverTimestamp(),
       if (!suspended)
-        'verificationStatus': VerificationStatus.pending.name,
+        'verificationStatus': VerificationStatus.verified.name,
       'updatedAt': FieldValue.serverTimestamp(),
     });
     await _db.collection('moderationHistory').add({

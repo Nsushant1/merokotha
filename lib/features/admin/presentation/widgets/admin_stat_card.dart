@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
+import 'package:merokotha/core/theme/app_decorations.dart';
 
 class AdminStatCard extends StatelessWidget {
   final String label;
@@ -21,12 +21,7 @@ class AdminStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppSizes.shadowCard,
-      ),
+      decoration: AppDecorations.card,
       clipBehavior: Clip.antiAlias,
       child: Material(
         color: Colors.transparent,

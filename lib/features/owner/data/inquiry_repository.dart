@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:merokotha/features/notification/notification_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -74,7 +75,6 @@ class InquiryRepository {
         .snapshots()
         .map((s) => s.docs.map((d) => InquiryModel.fromSnapshot(d)).toList());
   }
-
   Future<String> acceptInquiry({
     required String inquiryId,
     required InquiryModel inquiry,
@@ -187,6 +187,16 @@ class InquiryRepository {
   }
 }
 
+/// Client-side status partition of one lister's inquiries.
+///
+/// Equivalent to a `watchByStatus` result: `status` round-trips through
+/// `status.name` on both paths, and the source query already orders by
+/// `createdAt` descending, which partition preserves. Pure for testing.
+List<InquiryModel> inquiriesByStatus(
+  List<InquiryModel> all,
+  InquiryStatus status,
+) => all.where((i) => i.status == status).toList();
+
 @riverpod
 InquiryRepository inquiryRepository(Ref ref) {
   return InquiryRepository(
@@ -194,3 +204,18 @@ InquiryRepository inquiryRepository(Ref ref) {
     ref.watch(chatRepositoryProvider),
   );
 }
+
+/// All inquiries for one lister (any status) as a shared provider.
+///
+/// The owner/agent tab views previously mounted three `watchByStatus`
+/// streams each (one per tab, neighbours kept alive by `TabBarView`) and
+/// rebuilt the `Stream` object on every build, resubscribing repeatedly.
+/// One `watchAllForOwner` listener feeds all tabs; each tab partitions
+/// client-side with [inquiriesByStatus]. Same collection, same `ownerId`
+/// predicate (the analytics dashboard already runs this exact query, so
+/// permissions and indexes are proven), same ordering, same result sets.
+final listerInquiriesProvider =
+    StreamProvider.autoDispose.family<List<InquiryModel>, String>(
+      (ref, ownerId) =>
+          ref.watch(inquiryRepositoryProvider).watchAllForOwner(ownerId),
+    );

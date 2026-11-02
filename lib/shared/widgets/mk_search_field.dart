@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 
@@ -7,7 +8,10 @@ import 'package:merokotha/core/constants/app_sizes.dart';
 ///
 /// Read-only pill that navigates (e.g. home search bar pushes the search
 /// screen); the editable search input lives on the search screen itself.
-class MkSearchField extends StatelessWidget {
+///
+/// Keyboard support: focusable via Tab, activatable via Enter/Space, with
+/// a visible focus ring. No Material ancestor is required.
+class MkSearchField extends StatefulWidget {
   final String hint;
   final VoidCallback? onTap;
   final Widget? suffix;
@@ -20,12 +24,48 @@ class MkSearchField extends StatelessWidget {
   });
 
   @override
+  State<MkSearchField> createState() => _MkSearchFieldState();
+}
+
+class _MkSearchFieldState extends State<MkSearchField> {
+  late final FocusNode _focusNode;
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode(debugLabel: 'MkSearchField');
+    _focusNode.addListener(() {
+      if (mounted) setState(() => _focused = _focusNode.hasFocus);
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.space)) {
+      widget.onTap?.call();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final decoration = BoxDecoration(
-      color: Colors.white,
+      color: AppColors.background,
       borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-      border: Border.all(color: AppColors.border, width: 1.2),
+      border: Border.all(
+        color: _focused ? AppColors.primary : AppColors.border,
+        width: _focused ? 1.6 : 1.2,
+      ),
       boxShadow: const [
         BoxShadow(
           color: Color(0x0D063B7A),
@@ -39,31 +79,44 @@ class MkSearchField extends StatelessWidget {
       Icons.search_rounded,
       size: 21,
       color: AppColors.textPrimary,
+      semanticLabel: 'Search',
     );
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.fromLTRB(16, 0, 7, 0),
-        decoration: decoration,
-        child: Row(
-          children: [
-            prefix,
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                hint,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textTertiary,
-                  fontSize: 14,
+    return Semantics(
+      button: true,
+      label: widget.hint,
+      hint: 'Opens search',
+      focused: _focused,
+      child: Focus(
+        focusNode: _focusNode,
+        onKeyEvent: _onKey,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          child: Container(
+            height: 54,
+            padding: const EdgeInsets.fromLTRB(16, 0, 7, 0),
+            decoration: decoration,
+            child: Row(
+              children: [
+                prefix,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    widget.hint,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textTertiary,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
-              ),
+                ?widget.suffix,
+              ],
             ),
-            ?suffix,
-          ],
+          ),
         ),
       ),
     );
@@ -83,23 +136,32 @@ class MkSearchSuffixButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: const BoxDecoration(
-          gradient: AppColors.accentGradient,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x40FF1F2D),
-              blurRadius: 10,
-              offset: Offset(0, 4),
+    return Semantics(
+      button: true,
+      label: 'Open filters',
+      child: Tooltip(
+        message: 'Open filters',
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(
+              gradient: AppColors.brandGradient,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x330757B8),
+                  blurRadius: 10,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
-          ],
+            child: Icon(icon, size: 20, color: Colors.white),
+          ),
         ),
-        child: Icon(icon, size: 18, color: Colors.white),
       ),
     );
   }

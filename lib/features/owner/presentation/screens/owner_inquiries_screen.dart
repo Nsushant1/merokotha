@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:merokotha/features/owner/presentation/widgets/owner_widgets.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
@@ -42,7 +41,8 @@ class _OwnerInquiriesScreenState extends ConsumerState<OwnerInquiriesScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: MkAppBar(title: 'Inquiries', showBack: false, actions: const []),
+      // Pushed from the owner hub: AppBar back exits, no tab owns this page.
+      appBar: MkAppBar(title: 'Inquiries', actions: const []),
       body: Column(
         children: [
           Container(
@@ -95,7 +95,6 @@ class _OwnerInquiriesScreenState extends ConsumerState<OwnerInquiriesScreen>
           ),
         ],
       ),
-      bottomNavigationBar: const HomeBottomNav(currentIndex: 3),
     );
   }
 }
@@ -112,15 +111,17 @@ class _InquiryTab extends ConsumerWidget {
           data: (user) {
             if (user == null) return const SizedBox.shrink();
 
-            return StreamBuilder<List<InquiryModel>>(
-              stream: ref
-                  .watch(inquiryRepositoryProvider)
-                  .watchByStatus(user.id, status),
-              builder: (context, snap) {
-                if (snap.connectionState == ConnectionState.waiting) {
-                  return const MkLoading(fullScreen: false);
-                }
-                final inquiries = snap.data ?? [];
+            // One shared listener for all tabs (see listerInquiriesProvider);
+            // each tab partitions client-side with identical filtering.
+            final inquiriesAsync = ref.watch(listerInquiriesProvider(user.id));
+            return inquiriesAsync.when(
+              loading: () => const MkLoading(fullScreen: false),
+              error: (e, _) => MkErrorWidget(
+                message: e.toString(),
+                onRetry: () => ref.invalidate(listerInquiriesProvider(user.id)),
+              ),
+              data: (all) {
+                final inquiries = inquiriesByStatus(all, status);
                 if (inquiries.isEmpty) {
                   return MkEmptyState(
                     title: 'No ${status.name} inquiries',
@@ -291,6 +292,7 @@ class _InquiryTab extends ConsumerWidget {
               label: 'Reason (optional)',
               hint: 'e.g. Room is no longer available',
               controller: reasonCtrl,
+              autofocus: true,
               maxLines: 3,
             ),
           ],

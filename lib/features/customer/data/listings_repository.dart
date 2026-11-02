@@ -25,10 +25,14 @@ class ListingsRepository {
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection('listings');
 
-  Stream<List<ListingModel>> watchActiveListings() {
+  Stream<List<ListingModel>> watchActiveListings({int limit = 60}) {
+    // Capped initial feed: the home grid renders the first screenful from
+    // cache/network quickly instead of pulling the whole collection on
+    // every cold start. Search has its own query with its own limit.
     return _col
         .where('status', isEqualTo: ListingStatus.active.name)
         .orderBy('createdAt', descending: true)
+        .limit(limit)
         .snapshots()
         .map((s) => s.docs.map((d) => ListingModel.fromSnapshot(d)).toList());
   }
@@ -52,17 +56,47 @@ class ListingsRepository {
     if (filter.furnishing != null) {
       q = q.where('furnishing', isEqualTo: filter.furnishing!.name);
     }
-    if (filter.minRent != null) {
-      q = q.where('rentPerMonth', isGreaterThanOrEqualTo: filter.minRent);
+    // Purpose is filtered client-side below so no new composite index is
+    // required. Rent price ranges stay server-side on the existing
+    // `status + rentPerMonth` indexes; sale and mixed (All) price ranges
+    // are filtered client-side on `displayPrice` for the same reason.
+    final serverPriceFilter =
+        filter.purpose == ListingPurpose.rent &&
+        (filter.minRent != null || filter.maxRent != null);
+    if (serverPriceFilter) {
+      if (filter.minRent != null) {
+        q = q.where('rentPerMonth', isGreaterThanOrEqualTo: filter.minRent);
+      }
+      if (filter.maxRent != null) {
+        q = q.where('rentPerMonth', isLessThanOrEqualTo: filter.maxRent);
+      }
     }
-    if (filter.maxRent != null) {
-      q = q.where('rentPerMonth', isLessThanOrEqualTo: filter.maxRent);
-    }
-    // Move orderBy after the range filters
+    // Keep the original ordering so every combination reuses the shipped
+    // `status + rentPerMonth` composite indexes; the final sort below
+    // re-orders client-side on `displayPrice` anyway.
     q = q.orderBy('rentPerMonth');
+
+    // Search pages client-side after this fetch; cap the server read so a
+    // broad query can't pull the whole collection on a mobile radio.
+    q = q.limit(50);
 
     final snap = await q.get();
     var results = snap.docs.map((d) => ListingModel.fromSnapshot(d)).toList();
+
+    if (filter.purpose != null) {
+      results = results.where((l) => l.purpose == filter.purpose).toList();
+    }
+
+    if (filter.purpose == ListingPurpose.sale ||
+        (filter.purpose == null &&
+            (filter.minRent != null || filter.maxRent != null))) {
+      results = results.where((l) {
+        final p = l.displayPrice;
+        if (filter.minRent != null && p < filter.minRent!) return false;
+        if (filter.maxRent != null && p > filter.maxRent!) return false;
+        return true;
+      }).toList();
+    }
 
     if (filter.query != null && filter.query!.isNotEmpty) {
       final kw = filter.query!.toLowerCase();
@@ -99,10 +133,10 @@ class ListingsRepository {
 
     switch (filter.sort) {
       case ListingSort.priceAsc:
-        results.sort((a, b) => a.rentPerMonth.compareTo(b.rentPerMonth));
+        results.sort((a, b) => a.displayPrice.compareTo(b.displayPrice));
         break;
       case ListingSort.priceDesc:
-        results.sort((a, b) => b.rentPerMonth.compareTo(a.rentPerMonth));
+        results.sort((a, b) => b.displayPrice.compareTo(a.displayPrice));
         break;
       case ListingSort.mostViewed:
         results.sort((a, b) => b.viewCount.compareTo(a.viewCount));
@@ -131,8 +165,11 @@ class ListingsRepository {
   }
 
   Future<List<ListingModel>> getAllActiveForMap() async {
+    // Capped: the map renders one marker per listing, so an unbounded
+    // collection scan would jank low-end devices on every open.
     final snap = await _col
         .where('status', isEqualTo: ListingStatus.active.name)
+        .limit(200)
         .get();
     return snap.docs.map((d) => ListingModel.fromSnapshot(d)).toList();
   }
@@ -162,11 +199,34 @@ class ListingsRepository {
         .take(limit)
         .toList();
   }
+
+  /// Every other active listing except [excludeId], newest first.
+  ///
+  /// Powers the Room Detail "More rooms" section, which shows the full
+  /// relevant set instead of an arbitrary 4-room window. Capped at 50
+  /// server reads like search; the UI renders them through lazily-built
+  /// slivers so off-screen cards cost nothing until scrolled into view.
+  Future<List<ListingModel>> getAllSimilarListings(
+    String excludeId, {
+    int limit = 50,
+  }) async {
+    final snap = await _col
+        .where('status', isEqualTo: ListingStatus.active.name)
+        .orderBy('createdAt', descending: true)
+        .limit(limit + 1)
+        .get();
+    return snap.docs
+        .map((d) => ListingModel.fromSnapshot(d))
+        .where((l) => l.id != excludeId)
+        .take(limit)
+        .toList();
+  }
 }
 
 class SearchFilter {
   final String? query;
   final String? categoryL1Id;
+  final ListingPurpose? purpose;
   final FurnishingType? furnishing;
   final double? minRent;
   final double? maxRent;
@@ -180,6 +240,7 @@ class SearchFilter {
   const SearchFilter({
     this.query,
     this.categoryL1Id,
+    this.purpose,
     this.furnishing,
     this.minRent,
     this.maxRent,
@@ -194,6 +255,7 @@ class SearchFilter {
   SearchFilter copyWith({
     String? query,
     String? categoryL1Id,
+    ListingPurpose? purpose,
     FurnishingType? furnishing,
     double? minRent,
     double? maxRent,
@@ -205,6 +267,7 @@ class SearchFilter {
     double? radiusKm,
     bool clearQuery = false,
     bool clearCategory = false,
+    bool clearPurpose = false,
     bool clearFurnishing = false,
     bool clearMinRent = false,
     bool clearMaxRent = false,
@@ -212,6 +275,7 @@ class SearchFilter {
   }) => SearchFilter(
     query: clearQuery ? null : (query ?? this.query),
     categoryL1Id: clearCategory ? null : (categoryL1Id ?? this.categoryL1Id),
+    purpose: clearPurpose ? null : (purpose ?? this.purpose),
     furnishing: clearFurnishing ? null : (furnishing ?? this.furnishing),
     minRent: clearMinRent ? null : (minRent ?? this.minRent),
     maxRent: clearMaxRent ? null : (maxRent ?? this.maxRent),
@@ -225,6 +289,7 @@ class SearchFilter {
 
   bool get hasActiveFilters =>
       categoryL1Id != null ||
+      purpose != null ||
       furnishing != null ||
       minRent != null ||
       maxRent != null ||

@@ -32,8 +32,18 @@ class InquireRouteScreen extends ConsumerWidget {
 
     final detail = ref.watch(listingDetailProvider(listingId));
     return detail.when(
-      loading: () => const Scaffold(body: MkLoading()),
+      loading: () => Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => context.pop()),
+          backgroundColor: Colors.white,
+        ),
+        body: const MkLoading(),
+      ),
       error: (e, _) => Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => context.pop()),
+          backgroundColor: Colors.white,
+        ),
         body: MkErrorWidget(
           message: 'Could not load this room: $e',
           onRetry: () => ref.invalidate(listingDetailProvider(listingId)),
@@ -41,6 +51,10 @@ class InquireRouteScreen extends ConsumerWidget {
       ),
       data: (loaded) => loaded == null
           ? Scaffold(
+              appBar: AppBar(
+                leading: BackButton(onPressed: () => context.pop()),
+                backgroundColor: Colors.white,
+              ),
               body: MkErrorWidget(
                 message: 'This room is no longer available.',
                 onRetry: () => context.go(AppRoutes.home),
@@ -85,6 +99,18 @@ class _InquireScreenState extends ConsumerState<InquireScreen> {
 
     final user = ref.read(currentUserProvider).value;
     if (user == null) return;
+    // Belt-and-braces with the room CTA guard: owners cannot inquire
+    // about their own listings (e.g. via a shared inquiry link).
+    if (widget.listing.isOwnedBy(user.id)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('You cannot inquire about your own listing.'),
+          ),
+        );
+      return;
+    }
 
     final success = await ref
         .read(sendInquiryProvider.notifier)
@@ -237,7 +263,10 @@ class _FormView extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
-                        PriceBadge(amount: listing.rentPerMonth),
+                        PriceBadge(
+                          amount: listing.displayPrice,
+                          showPerMonth: listing.isForRent,
+                        ),
                       ],
                     ),
                   ),
@@ -256,49 +285,57 @@ class _FormView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            GestureDetector(
-              onTap: onPickDate,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
+            Semantics(
+              button: true,
+              label: 'Choose preferred move-in date',
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                child: InkWell(
                   borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.calendar_today_outlined,
-                        size: 18,
-                        color: AppColors.primaryDark,
-                      ),
+                  onTap: onPickDate,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
                     ),
-                    const SizedBox(width: 12),
-                    Text(
-                      Formatters.date(moveInDate),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.grey900,
-                      ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                      border: Border.all(color: AppColors.border),
                     ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: AppColors.grey400,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          Formatters.date(moveInDate),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.grey900,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                          color: AppColors.grey400,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -318,7 +355,7 @@ class _FormView extends StatelessWidget {
             const SizedBox(height: 8),
             const Text(
               'Be polite and mention your preferences. Owners respond faster to detailed inquiries.',
-              style: TextStyle(fontSize: 12, color: AppColors.grey400),
+              style: TextStyle(fontSize: 12, color: AppColors.grey600),
             ),
 
             const SizedBox(height: 32),
@@ -344,66 +381,77 @@ class _SuccessView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(AppSizes.pagePadding),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.successLight,
-              borderRadius: BorderRadius.circular(AppSizes.radiusXl),
+    // Scrollable so enlarged text (up to 200%) never overflows on short
+    // screens; centered while the content fits.
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSizes.pagePadding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppColors.successLight,
+                borderRadius: BorderRadius.circular(AppSizes.radiusXl),
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                size: 44,
+                color: AppColors.success,
+              ),
             ),
-            child: const Icon(
-              Icons.check_rounded,
-              size: 44,
-              color: AppColors.success,
+            const SizedBox(height: 20),
+            const Text(
+              'Inquiry sent!',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: AppColors.grey900,
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Inquiry sent!',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.grey900,
+            const SizedBox(height: 8),
+            Text(
+              listing.isAgentListed
+                  ? 'The agent will review your message and respond soon. You\'ll be notified when they reply.'
+                  : 'The owner will review your message and respond soon. You\'ll be notified when they reply.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.grey600,
+                height: 1.5,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            listing.isAgentListed
-                ? 'The agent will review your message and respond soon. You\'ll be notified when they reply.'
-                : 'The owner will review your message and respond soon. You\'ll be notified when they reply.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.grey600,
-              height: 1.5,
+
+            const SizedBox(height: 32),
+
+            // Status tracker
+            const InquiryStatusTracker(status: 'pending'),
+
+            const SizedBox(height: 40),
+
+            // Buttons
+            MkButton(
+              label: 'Back to listing',
+              // Deep links land here with no room-detail route beneath, so
+              // fall back to opening the listing instead of exiting the app.
+              onPressed: () => context.canPop()
+                  ? context.pop()
+                  : context.go(
+                      AppRoutes.roomDetail.replaceAll(':id', listing.id),
+                    ),
+              variant: MkButtonVariant.outline,
             ),
-          ),
-
-          const SizedBox(height: 32),
-
-          // Status tracker
-          const InquiryStatusTracker(status: 'pending'),
-
-          const SizedBox(height: 40),
-
-          // Buttons
-          MkButton(
-            label: 'Back to listing',
-            onPressed: () => context.pop(),
-            variant: MkButtonVariant.outline,
-          ),
-          const SizedBox(height: 12),
-          MkButton(
-            label: 'Browse more rooms',
-            onPressed: () => context.go(AppRoutes.home),
-            variant: MkButtonVariant.ghost,
-          ),
-        ],
+            const SizedBox(height: 12),
+            MkButton(
+              label: 'Browse more rooms',
+              onPressed: () => context.go(AppRoutes.home),
+              variant: MkButtonVariant.ghost,
+            ),
+          ],
+        ),
       ),
     );
   }

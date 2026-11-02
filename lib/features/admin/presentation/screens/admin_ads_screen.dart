@@ -21,7 +21,8 @@ class AdminAdsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: const AdminAppBar(title: 'Banner ads', showBack: false),
+      // Pushed from the dashboard: AppBar back exits, no tab owns it.
+      appBar: const AdminAppBar(title: 'Banner ads', showBack: true),
       body: adsAsync.when(
         loading: () => ShimmerLoading(
           child: ListView.separated(
@@ -58,7 +59,6 @@ class AdminAdsScreen extends ConsumerWidget {
         foregroundColor: AdminColors.primary,
         child: const Icon(Icons.add_rounded),
       ),
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 0),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/core/constants/app_typography.dart';
+import 'package:merokotha/core/utils/formatters.dart';
 
 /// Landing visual tokens — now a thin alias over the app-wide design
 /// system so public browse screens share one font, one palette, and one
@@ -39,8 +40,5 @@ class LandingTheme {
 
   static const double r = AppSizes.radiusLg;
 
-  static String formatPrice(num v) => v.toInt().toString().replaceAllMapped(
-    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-    (m) => '${m[1]},',
-  );
+  static String formatPrice(num v) => Formatters.amount(v);
 }

@@ -19,7 +19,7 @@ class AgentBottomNav extends ConsumerWidget {
 
     return MkBottomNav(
       currentIndex: currentIndex,
-      accentColor: AppColors.accent,
+      accentColor: AppColors.primary,
       onCenterTap: () => context.push(AppRoutes.agentUpload),
       items: [
         MkBottomNavItem(

@@ -8,12 +8,13 @@ import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/core/utils/responsive.dart';
 import 'package:merokotha/features/customer/presentation/widgets/room_feed.dart';
 import 'package:merokotha/features/customer/providers/customers_providers.dart';
+import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
 import 'package:merokotha/features/landing/presentation/widgets/landing_category_row.dart';
 import 'package:merokotha/features/landing/presentation/widgets/landing_listing_cards.dart';
 import 'package:merokotha/features/landing/presentation/widgets/landing_search_bar.dart';
 import 'package:merokotha/features/landing/presentation/widgets/landing_theme.dart';
 import 'package:merokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
-import 'package:merokotha/shared/widgets/firebase_ads_carousel.dart';
+import 'package:merokotha/shared/widgets/mk_widgets.dart';
 import 'package:merokotha/shared/widgets/shimmer_loading.dart';
 
 class LandingScreen extends ConsumerStatefulWidget {
@@ -26,11 +27,13 @@ class LandingScreen extends ConsumerStatefulWidget {
 class _LandingScreenState extends ConsumerState<LandingScreen> {
   String _search = '';
   String? _category;
-  bool _isGrid = true;
 
   @override
   Widget build(BuildContext context) {
     final listingsAsync = ref.watch(activeListingsProvider);
+    // Shared with Home/Search: list is the default everywhere, and a manual
+    // toggle on one screen carries over to the others for the session.
+    final isGrid = ref.watch(roomViewModeProvider);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -91,8 +94,9 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                     ),
                     const Spacer(),
                     LandingToggleView(
-                      isGrid: _isGrid,
-                      onToggle: () => setState(() => _isGrid = !_isGrid),
+                      isGrid: isGrid,
+                      onToggle: () =>
+                          ref.read(roomViewModeProvider.notifier).toggle(),
                     ),
                   ],
                 ),
@@ -102,11 +106,11 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
             listingsAsync.when(
               loading: () => SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                sliver: _isGrid ? const _GridSkeleton() : const _ListSkeleton(),
+                sliver: isGrid ? const _GridSkeleton() : const _ListSkeleton(),
               ),
               error: (e, _) => SliverFillRemaining(
                 hasScrollBody: false,
-                child: _ErrorState(message: '$e'),
+                child: MkErrorWidget(message: '$e'),
               ),
               data: (list) {
                 final listings = list.where((l) {
@@ -120,8 +124,16 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                 if (listings.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _EmptyState(
-                      hasFilters: _search.isNotEmpty || _category != null,
+                    child: MkEmptyState(
+                      title: _search.isNotEmpty || _category != null
+                          ? 'No properties found'
+                          : 'No listings yet',
+                      subtitle: _search.isNotEmpty || _category != null
+                          ? 'Try a different search term or category'
+                          : 'New rooms and flats will show up here as owners list them',
+                      icon: _search.isNotEmpty || _category != null
+                          ? Icons.search_off_rounded
+                          : Icons.home_work_outlined,
                     ),
                   );
                 }
@@ -133,13 +145,14 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                     : 2;
                 void openDetail(String id) =>
                     context.push(AppRoutes.roomDetail.replaceAll(':id', id));
-                // Same repeating pattern as the customer feed: chunks of 3
-                // in list mode (4 in grid mode) with the custom Pitambari /
+                // Same repeating pattern as the customer feed — an ad every
+                // 3 rooms in list mode (4 in grid mode, always after two
+                // complete 2-column rows) with the custom Pitambari /
                 // Floor Cleaner banners interleaved — no extra API calls,
                 // rooms are only re-sliced from [listings].
                 final blocks = buildRoomFeedBlocks(
                   listings,
-                  verticalChunkSize: _isGrid ? 4 : 3,
+                  verticalChunkSize: isGrid ? 4 : 3,
                 );
                 final feedSlivers = <Widget>[];
                 for (final block in blocks) {
@@ -149,7 +162,7 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                       feedSlivers.add(
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                          sliver: _isGrid
+                          sliver: isGrid
                               ? SliverGrid(
                                   gridDelegate:
                                       SliverGridDelegateWithFixedCrossAxisCount(
@@ -199,34 +212,6 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                       );
                       feedSlivers.add(
                         const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                      );
-                    case HorizontalGridBlock(:final rooms):
-                      if (rooms.isEmpty) break;
-                      feedSlivers.add(
-                        SliverToBoxAdapter(
-                          child: SizedBox(
-                            height: 248,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              itemCount: rooms.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 14),
-                              itemBuilder: (_, i) => SizedBox(
-                                width: 220,
-                                child: LandingGridCard(
-                                  listing: rooms[i],
-                                  onTap: () => openDetail(rooms[i].id),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                      feedSlivers.add(
-                        const SliverToBoxAdapter(child: SizedBox(height: 12)),
                       );
                   }
                 }
@@ -378,15 +363,9 @@ class _SignInCta extends StatelessWidget {
             onTap: onTap,
             child: Ink(
               decoration: BoxDecoration(
-                gradient: AppColors.accentGradient,
+                gradient: AppColors.brandGradient,
                 borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x40FF1F2D),
-                    blurRadius: 16,
-                    offset: Offset(0, 6),
-                  ),
-                ],
+                boxShadow: AppSizes.shadowButton,
               ),
               child: Center(
                 child: Text(
@@ -399,84 +378,6 @@ class _SignInCta extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  final bool hasFilters;
-  const _EmptyState({required this.hasFilters});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                color: LandingTheme.bgWarm,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Icon(
-                hasFilters
-                    ? Icons.search_off_rounded
-                    : Icons.home_work_outlined,
-                size: 38,
-                color: LandingTheme.accentMuted,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              hasFilters ? 'No properties found' : 'No listings yet',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              hasFilters
-                  ? 'Try a different search term or category'
-                  : 'New rooms and flats will show up here as owners list them',
-              textAlign: TextAlign.center,
-              style: LandingTheme.bodyMd,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  final String message;
-  const _ErrorState({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.wifi_off_rounded, size: 38, color: LandingTheme.error),
-            const SizedBox(height: 16),
-            Text(
-              'Something went wrong',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: LandingTheme.bodyMd,
-            ),
-          ],
         ),
       ),
     );

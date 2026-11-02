@@ -91,7 +91,7 @@ class AdminHistoryScreen extends ConsumerWidget {
                             Formatters.timeAgo(e.createdAt),
                             style: const TextStyle(
                               fontSize: 11,
-                              color: AppColors.grey400,
+                              color: AppColors.grey600,
                             ),
                           ),
                         ],
@@ -104,7 +104,6 @@ class AdminHistoryScreen extends ConsumerWidget {
           );
         },
       ),
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 0),
     );
   }
 

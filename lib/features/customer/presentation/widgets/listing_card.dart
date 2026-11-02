@@ -57,6 +57,12 @@ class ListingCard extends StatelessWidget {
                       child: listing.photoUrls.isNotEmpty
                           ? CachedNetworkImage(
                               imageUrl: listing.photoUrls.first,
+                              cacheKey: 'listing-${listing.id}-thumb',
+                              memCacheWidth: 400,
+                              maxWidthDiskCache: 800,
+                              fadeInDuration: const Duration(
+                                milliseconds: 150,
+                              ),
                               height: 132,
                               width: double.infinity,
                               fit: BoxFit.cover,
@@ -81,28 +87,46 @@ class ListingCard extends StatelessWidget {
                     Positioned(
                       top: 8,
                       right: 8,
-                      child: GestureDetector(
-                        onTap: onFavourite,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
+                      child: Semantics(
+                        button: true,
+                        label: isFavourited
+                            ? 'Remove ${listing.title} from favourites'
+                            : 'Save ${listing.title} to favourites',
+                        child: Tooltip(
+                          message: isFavourited
+                              ? 'Remove from favourites'
+                              : 'Save to favourites',
+                          child: Material(
                             color: Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.border,
-                              width: 1,
+                            shape: const CircleBorder(),
+                            elevation: 1,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: onFavourite,
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.border,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Icon(
+                                  isFavourited
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  size: 20,
+                                  color: isFavourited
+                                      ? AppColors.accent
+                                      : AppColors.grey400,
+                                  semanticLabel: isFavourited
+                                      ? 'Favourited'
+                                      : 'Not favourited',
+                                ),
+                              ),
                             ),
-                            boxShadow: AppSizes.shadowCard,
-                          ),
-                          child: Icon(
-                            isFavourited
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 18,
-                            color: isFavourited
-                                ? AppColors.accent
-                                : AppColors.grey400,
                           ),
                         ),
                       ),
@@ -130,7 +154,7 @@ class ListingCard extends StatelessWidget {
                           const Icon(
                             Icons.location_on_rounded,
                             size: 13,
-                            color: AppColors.accent,
+                            color: AppColors.primary,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
@@ -147,7 +171,10 @@ class ListingCard extends StatelessWidget {
                     Row(
                       children: [
                         Flexible(
-                          child: PriceBadge(amount: listing.rentPerMonth),
+                          child: PriceBadge(
+                            amount: listing.displayPrice,
+                            showPerMonth: listing.isForRent,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -179,12 +206,11 @@ class ListingCard extends StatelessWidget {
     ),
   );
 
-  /// Sale vs rent heuristic until backend adds an explicit flag:
-  /// land reads as For Sale (red), everything else as For Rent (blue),
-  /// matching the design.jpeg listing badges.
-  bool get _isForSale => listing.roomType == 'land';
+  /// Sale vs rent comes from the explicit listing purpose, which works for
+  /// rooms, apartments, houses and land alike.
+  bool get _isForSale => listing.isForSale;
 
-  String get _saleOrRentLabel => _isForSale ? 'For Sale' : 'For Rent';
+  String get _saleOrRentLabel => listing.purposeLabel;
 }
 
 /// Horizontal listing row matching design.jpeg Houses / Land / Beach lists:
@@ -204,7 +230,7 @@ class ListingRow extends StatelessWidget {
     this.onTap,
   });
 
-  bool get _isForSale => listing.roomType == 'land';
+  bool get _isForSale => listing.isForSale;
 
   @override
   Widget build(BuildContext context) {
@@ -237,6 +263,12 @@ class ListingRow extends StatelessWidget {
                       child: listing.photoUrls.isNotEmpty
                           ? CachedNetworkImage(
                               imageUrl: listing.photoUrls.first,
+                              cacheKey: 'listing-${listing.id}-row',
+                              memCacheWidth: 300,
+                              maxWidthDiskCache: 600,
+                              fadeInDuration: const Duration(
+                                milliseconds: 150,
+                              ),
                               fit: BoxFit.cover,
                               placeholder: (_, _) =>
                                   Container(color: AppColors.primaryLight),
@@ -245,6 +277,7 @@ class ListingRow extends StatelessWidget {
                                 child: const Icon(
                                   Icons.image_outlined,
                                   color: AppColors.grey400,
+                                  semanticLabel: 'Photo unavailable',
                                 ),
                               ),
                             )
@@ -253,6 +286,7 @@ class ListingRow extends StatelessWidget {
                               child: const Icon(
                                 Icons.image_outlined,
                                 color: AppColors.grey400,
+                                semanticLabel: 'No photo',
                               ),
                             ),
                     ),
@@ -261,7 +295,7 @@ class ListingRow extends StatelessWidget {
                     top: 6,
                     left: 6,
                     child: ListingTypeBadge(
-                      label: _isForSale ? 'For Sale' : 'For Rent',
+                      label: listing.purposeLabel,
                       forSale: _isForSale,
                     ),
                   ),
@@ -291,30 +325,50 @@ class ListingRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     PriceBadge(
-                      amount: listing.rentPerMonth,
-                      showPerMonth: true,
+                      amount: listing.displayPrice,
+                      showPerMonth: listing.isForRent,
                       fontSize: 15,
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 10),
-              GestureDetector(
-                onTap: onFavourite,
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
+              Semantics(
+                button: true,
+                label: isFavourited
+                    ? 'Remove ${listing.title} from favourites'
+                    : 'Save ${listing.title} to favourites',
+                child: Tooltip(
+                  message: isFavourited
+                      ? 'Remove from favourites'
+                      : 'Save to favourites',
+                  child: Material(
                     color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border, width: 1),
-                  ),
-                  child: Icon(
-                    isFavourited
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    size: 19,
-                    color: isFavourited ? AppColors.accent : AppColors.grey400,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onFavourite,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.border,
+                            width: 1,
+                          ),
+                        ),
+                        child: Icon(
+                          isFavourited
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          size: 20,
+                          color: isFavourited
+                              ? AppColors.accent
+                              : AppColors.grey400,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

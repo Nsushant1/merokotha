@@ -8,12 +8,11 @@ import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/core/utils/formatters.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
 import 'package:merokotha/features/chat/data/chat_repository.dart';
-import 'package:merokotha/features/customer/data/customer_inquiry_repository.dart';
 import 'package:merokotha/features/customer/presentation/widgets/inquiry_status_tracker.dart';
+import 'package:merokotha/features/customer/providers/customers_providers.dart';
 import 'package:merokotha/features/owner/data/inquiry_repository.dart';
 import 'package:merokotha/shared/models/inquiry_model.dart';
 import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 
 /// Inquiries the signed-in user sent as a seeker.
 ///
@@ -25,52 +24,45 @@ class MyInquiriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fbUser = ref.watch(authStateProvider).asData?.value;
+    final signedIn = ref.watch(authStateProvider).asData?.value != null;
+    final inquiriesAsync = ref.watch(myInquiriesStreamProvider);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: const MkAppBar(title: 'My inquiries', showBack: false),
-      body: fbUser == null
-          ? const MkEmptyState(
+      // Pushed from Profile: AppBar back exits, no tab owns this page.
+      appBar: const MkAppBar(title: 'My inquiries'),
+      body: inquiriesAsync.when(
+        loading: () => const MkLoading(),
+        error: (e, _) => MkErrorWidget(
+          message: e.toString(),
+          onRetry: () => ref.invalidate(myInquiriesStreamProvider),
+        ),
+        data: (inquiries) {
+          if (!signedIn) {
+            return const MkEmptyState(
               icon: Icons.inbox_outlined,
               title: 'Not signed in',
               subtitle: 'Sign in to see the inquiries you sent.',
-            )
-          : StreamBuilder<List<InquiryModel>>(
-              stream: ref
-                  .watch(customerInquiryRepositoryProvider)
-                  .watchMyInquiries(fbUser.uid),
-              builder: (context, snap) {
-                if (snap.connectionState == ConnectionState.waiting) {
-                  return const MkLoading();
-                }
-                if (snap.hasError) {
-                  return MkErrorWidget(
-                    message: snap.error.toString(),
-                    onRetry: () =>
-                        ref.invalidate(customerInquiryRepositoryProvider),
-                  );
-                }
-                final inquiries = snap.data ?? [];
-                if (inquiries.isEmpty) {
-                  return MkEmptyState(
-                    icon: Icons.inbox_outlined,
-                    title: 'No inquiries yet',
-                    subtitle:
-                        'Rooms you ask about will show up here with their status.',
-                    actionLabel: 'Browse rooms',
-                    onAction: () => context.go(AppRoutes.home),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.all(AppSizes.pagePadding),
-                  itemCount: inquiries.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => _InquiryTile(inquiry: inquiries[i]),
-                );
-              },
-            ),
-      bottomNavigationBar: const HomeBottomNav(currentIndex: 3),
+            );
+          }
+          if (inquiries.isEmpty) {
+            return MkEmptyState(
+              icon: Icons.inbox_outlined,
+              title: 'No inquiries yet',
+              subtitle:
+                  'Rooms you ask about will show up here with their status.',
+              actionLabel: 'Browse rooms',
+              onAction: () => context.go(AppRoutes.home),
+            );
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(AppSizes.pagePadding),
+            itemCount: inquiries.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (_, i) => _InquiryTile(inquiry: inquiries[i]),
+          );
+        },
+      ),
     );
   }
 }
@@ -165,7 +157,7 @@ class _InquiryTile extends ConsumerWidget {
                   Formatters.timeAgo(inquiry.createdAt),
                   style: const TextStyle(
                     fontSize: 11,
-                    color: AppColors.grey400,
+                    color: AppColors.grey600,
                   ),
                 ),
                 if (inquiry.status == InquiryStatus.declined &&

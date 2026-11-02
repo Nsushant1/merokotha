@@ -144,7 +144,7 @@ class ReportsRepository {
     if (restoreListing && report.listingId.isNotEmpty) {
       batch.update(_db.collection('listings').doc(report.listingId), {
         'status': ListingStatus.active.name,
-        'verificationStatus': VerificationStatus.pending.name,
+        'verificationStatus': VerificationStatus.verified.name,
         'updatedAt': FieldValue.serverTimestamp(),
       });
     }

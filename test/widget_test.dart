@@ -26,10 +26,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(MaterialApp), findsOneWidget);
+    // The first screen is already the destination: the landing header
+    // renders directly with no splash route and no loading screen in the
+    // navigation stack (one loading experience = the OS launch screen).
+    expect(find.text('Find your next home.'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    // SplashScreen schedules a navigation timer on mount; let it fire, then
-    // tear the tree down so the binding is not left holding a pending timer.
-    await tester.pump(const Duration(seconds: 3));
+    // Tear the tree down so no provider timers/subscriptions linger.
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -23,6 +23,8 @@ class FavouritesRepository {
       'listingId': listing.id,
       'title': listing.title,
       'rentPerMonth': listing.rentPerMonth,
+      'salePrice': listing.salePrice,
+      'purpose': listing.purpose.name,
       'savedAt': FieldValue.serverTimestamp(),
     });
   }

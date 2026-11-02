@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:merokotha/shared/models/listing_model.dart';
 
 /// Sort options for advanced search. Values are persisted in saved searches.
 enum ListingSort { newest, priceAsc, priceDesc, mostViewed, nearest }
@@ -13,6 +14,7 @@ class SavedSearchModel {
   final String name;
   final String? query;
   final String? roomType;
+  final ListingPurpose? purpose;
   final String? furnishing;
   final double? minRent;
   final double? maxRent;
@@ -33,6 +35,7 @@ class SavedSearchModel {
     required this.name,
     this.query,
     this.roomType,
+    this.purpose,
     this.furnishing,
     this.minRent,
     this.maxRent,
@@ -47,11 +50,20 @@ class SavedSearchModel {
   });
 
   factory SavedSearchModel.fromMap(Map<String, dynamic> map, String id) {
+    ListingPurpose? parsedPurpose;
+    final rawPurpose = map['purpose'] as String?;
+    if (rawPurpose != null) {
+      parsedPurpose = ListingPurpose.values.firstWhere(
+        (e) => e.name == rawPurpose,
+        orElse: () => ListingPurpose.rent,
+      );
+    }
     return SavedSearchModel(
       id: id,
       name: map['name'] as String? ?? 'Saved search',
       query: map['query'] as String?,
       roomType: map['roomType'] as String?,
+      purpose: parsedPurpose,
       furnishing: map['furnishing'] as String?,
       minRent: (map['minRent'] as num?)?.toDouble(),
       maxRent: (map['maxRent'] as num?)?.toDouble(),
@@ -76,6 +88,7 @@ class SavedSearchModel {
     'name': name,
     'query': query,
     'roomType': roomType,
+    'purpose': purpose?.name,
     'furnishing': furnishing,
     'minRent': minRent,
     'maxRent': maxRent,
@@ -94,7 +107,10 @@ class SavedSearchModel {
   /// Short human-readable summary of the filter combination.
   String get summary {
     final parts = <String>[];
-    if (roomType != null) parts.add(roomType!);
+    if (roomType != null) parts.add(ListingModel.roomTypeLabelFor(roomType));
+    if (purpose != null) {
+      parts.add(purpose == ListingPurpose.sale ? 'For Sale' : 'For Rent');
+    }
     if (furnishing != null) parts.add(furnishing!);
     if (minRent != null || maxRent != null) {
       parts.add(
@@ -102,9 +118,13 @@ class SavedSearchModel {
         '${maxRent != null ? maxRent!.toStringAsFixed(0) : 'any'}',
       );
     }
-    if (facilities.isNotEmpty) parts.add('${facilities.length} facilities');
+    if (facilities.isNotEmpty) {
+      parts.add('${facilities.length} facilities');
+    }
     if (verifiedOnly) parts.add('Verified only');
-    if (radiusKm != null) parts.add('within ${radiusKm!.toStringAsFixed(0)} km');
+    if (radiusKm != null) {
+      parts.add('within ${radiusKm!.toStringAsFixed(0)} km');
+    }
     if (parts.isEmpty) return query?.isNotEmpty == true ? query! : 'All rooms';
     return parts.join(' · ');
   }

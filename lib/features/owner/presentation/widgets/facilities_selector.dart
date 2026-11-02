@@ -34,7 +34,7 @@ class FacilitiesSelector extends StatelessWidget {
         final (label, icon) = option;
         final isSelected = selected.contains(label);
         return Material(
-          color: isSelected ? AppColors.accentLight : Colors.white,
+          color: isSelected ? AppColors.primaryLight : Colors.white,
           borderRadius: BorderRadius.circular(AppSizes.radiusFull),
           child: InkWell(
             borderRadius: BorderRadius.circular(AppSizes.radiusFull),
@@ -48,7 +48,7 @@ class FacilitiesSelector extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppSizes.radiusFull),
                 border: Border.all(
-                  color: isSelected ? AppColors.accent : AppColors.border,
+                  color: isSelected ? AppColors.primary : AppColors.border,
                   width: isSelected ? 1.6 : 1.2,
                 ),
               ),
@@ -59,7 +59,7 @@ class FacilitiesSelector extends StatelessWidget {
                     icon,
                     size: 16,
                     color: isSelected
-                        ? AppColors.accentDark
+                        ? AppColors.primaryDark
                         : AppColors.textTertiary,
                   ),
                   const SizedBox(width: 6),
@@ -68,7 +68,7 @@ class FacilitiesSelector extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       color: isSelected
-                          ? AppColors.accentDark
+                          ? AppColors.primaryDark
                           : AppColors.textSecondary,
                       fontWeight: isSelected
                           ? FontWeight.w700

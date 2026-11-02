@@ -21,7 +21,7 @@ class MkLoading extends StatelessWidget {
           height: 22,
           child: CircularProgressIndicator(
             strokeWidth: 2.4,
-            color: AppColors.accent,
+            color: AppColors.primary,
           ),
         ),
       );
@@ -104,10 +104,12 @@ class MkErrorWidget extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.wifi_off_rounded,
-                size: 32,
-                color: Colors.white,
+              child: const ExcludeSemantics(
+                child: Icon(
+                  Icons.wifi_off_rounded,
+                  size: 32,
+                  color: Colors.white,
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -188,7 +190,9 @@ class MkEmptyState extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(icon, size: 38, color: Colors.white),
+              child: ExcludeSemantics(
+                child: Icon(icon, size: 38, color: Colors.white),
+              ),
             ),
             const SizedBox(height: 24),
             Text(

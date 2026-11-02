@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:merokotha/features/owner/presentation/screens/my_listing_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:merokotha/features/auth/presentation/screens/banned_screen.dart';
-import 'package:merokotha/features/auth/presentation/screens/splash_screen.dart';
 import 'package:merokotha/features/auth/presentation/screens/google_login_screen.dart';
 import 'package:merokotha/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
 import 'package:merokotha/features/home/presentation/screens/agent_application_screen.dart';
-import 'package:merokotha/features/home/presentation/screens/home_screen.dart';
-import 'package:merokotha/features/home/presentation/screens/my_inquiries_screen.dart';
+import 'package:merokotha/features/home/presentation/screens/home_screen.dart';import 'package:merokotha/features/home/presentation/screens/my_inquiries_screen.dart';
 import 'package:merokotha/features/home/presentation/screens/profile_screen.dart';
 import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:merokotha/shared/models/user_model.dart';
 import 'package:merokotha/core/router/app_routes.dart';
 
 import 'package:merokotha/features/landing/presentation/screens/landing_screen.dart';
@@ -26,6 +26,7 @@ import 'package:merokotha/features/customer/presentation/screens/favourites_scre
 import 'package:merokotha/features/customer/presentation/screens/inquire_screen.dart';
 import 'package:merokotha/features/chat/presentation/screens/chat_list_screen.dart';
 import 'package:merokotha/features/chat/presentation/screens/chat_thread_screen.dart';
+import 'package:merokotha/features/settings/presentation/screens/settings_screen.dart';
 import 'package:merokotha/features/agent/presentation/screens/agent_home_screen.dart';
 import 'package:merokotha/features/agent/presentation/screens/agent_upload_screen.dart';
 import 'package:merokotha/features/agent/presentation/screens/agent_listings_screen.dart';
@@ -50,17 +51,50 @@ import 'package:merokotha/shared/models/ad_model.dart';
 
 part 'app_router.g.dart';
 
+/// Refresh signal for [appRouter].
+///
+/// Auth/profile changes must re-evaluate `redirect` WITHOUT recreating the
+/// [GoRouter] instance. The router used to `watch` the async auth providers
+/// directly, so every sign-in / profile-load emission built a brand-new
+/// router — and `MaterialApp.router` dropped the current stack and snapped
+/// back to [initialLocation] (`/`), which is the sign-in loop. Listening
+/// here notifies the same router instead, so navigation state survives.
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void ping() => notifyListeners();
+}
+
+final routerRefreshProvider = Provider<ChangeNotifier>((ref) {
+  final notifier = _RouterRefreshNotifier();
+  ref.listen(authStateProvider, (_, _) => notifier.ping());
+  ref.listen(currentUserProvider, (_, _) => notifier.ping());
+  ref.onDispose(notifier.dispose);
+  return notifier;
+}, name: 'routerRefreshProvider');
+
+/// Destination for a signed-in user based on their loaded profile.
+String _roleHome(UserModel user) {
+  if (user.isBanned == true) return AppRoutes.banned;
+  if (user.isAdmin == true) return AppRoutes.adminHome;
+  if (user.isVerifiedAgent == true) return AppRoutes.agentHome;
+  return AppRoutes.home;
+}
+
 @Riverpod(keepAlive: true)
-GoRouter appRouter(Ref ref) {
-  final authState = ref.watch(authStateProvider);
-  // Profile is async; guards that need it only apply once loaded. Data
-  // stays protected by Firestore rules regardless of navigation state.
-  final user = ref.watch(currentUserProvider).asData?.value;
+GoRouter appRouter(Ref ref, String startLocation) {
+  // Stable instance: only the refresh listenable is watched, so auth and
+  // profile emissions re-run `redirect` on this same router. Live values
+  // are read (not watched) inside `redirect`.
+  final refresh = ref.watch(routerRefreshProvider);
 
   return GoRouter(
-    initialLocation: AppRoutes.splash,
+    // Decided once by the startup bootstrap in main.dart: the first route
+    // is already the destination (landing/home/admin/agent/onboarding/
+    // banned), so nothing mounts a splash screen or redirects afterward.
+    initialLocation: startLocation,
     debugLogDiagnostics: false,
+    refreshListenable: refresh,
     redirect: (context, state) {
+      final authState = ref.read(authStateProvider);
       if (authState.isLoading) return null;
 
       final isLoggedIn = authState.value != null;
@@ -69,7 +103,6 @@ GoRouter appRouter(Ref ref) {
       final publicRoutes = [
         AppRoutes.landing,
         AppRoutes.login,
-        AppRoutes.splash,
         AppRoutes.onboarding,
       ];
 
@@ -78,6 +111,25 @@ GoRouter appRouter(Ref ref) {
           !loc.startsWith('/customer/room/')) {
         return AppRoutes.login;
       }
+
+      // Authenticated users with a profile never stay on the entry
+      // screens: they go to their role home. While the profile is still
+      // loading (or a read transiently fails) the current location is
+      // kept so nothing flickers, loops, or misroutes. Users without a
+      // profile document are left alone — the post-auth flow already
+      // moved them to onboarding, and forcing them back would trap
+      // onboarding back-navigation in a login bounce.
+      if (isLoggedIn &&
+          (loc == AppRoutes.landing || loc == AppRoutes.login)) {
+        final profile = ref.read(currentUserProvider);
+        if (profile.isLoading || profile.hasError) return null;
+        final user = profile.value;
+        if (user == null) return null;
+        final destination = _roleHome(user);
+        return destination == loc ? null : destination;
+      }
+
+      final user = ref.read(currentUserProvider).asData?.value;
 
       // Suspended accounts see only the banned screen (with a sign-out
       // action) until an admin lifts the ban. Writes are already rejected
@@ -115,7 +167,6 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.landing,
         builder: (_, _) => const LandingScreen(),
       ),
-      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
         path: AppRoutes.login,
         builder: (_, _) => const GoogleLoginScreen(),
@@ -202,6 +253,10 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.chatList,
         builder: (_, _) => const ChatListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const SettingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.chatThread,

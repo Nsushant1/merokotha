@@ -11,7 +11,9 @@ import 'package:go_router/go_router.dart';
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/core/constants/app_strings.dart';
+import 'package:merokotha/core/constants/listing_options.dart';
 import 'package:merokotha/core/router/app_routes.dart';
+import 'package:merokotha/core/utils/photo_hint.dart';
 import 'package:merokotha/core/utils/validators.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
 import 'package:merokotha/features/owner/data/owner_repository.dart';
@@ -21,35 +23,7 @@ import 'package:merokotha/shared/models/listing_model.dart';
 import 'package:merokotha/shared/widgets/mk_app_bar.dart';
 import 'package:merokotha/shared/widgets/mk_button.dart';
 import 'package:merokotha/shared/widgets/mk_text_field.dart';
-
-const _roomTypes = [
-  ('room', 'Room'),
-  ('flat', 'Flat'),
-  ('apartment', 'Apartment'),
-  ('house', 'House'),
-  ('office', 'Office'),
-  ('shop', 'Shop'),
-  ('land', 'Land'),
-  ('other', 'Other'),
-];
-
-/// Short actionable hint per Storage error code, shown next to the code.
-String _photoHint(String code) {
-  switch (code) {
-    case 'unauthorized':
-      return 'Check Storage rules / App Check enforcement.';
-    case 'bucket-not-found':
-    case 'project-not-found':
-      return 'Storage bucket may not be provisioned.';
-    case 'quota-exceeded':
-      return 'Storage quota exceeded.';
-    case 'canceled':
-    case 'retry-limit-exceeded':
-      return 'Network issue — please retry.';
-    default:
-      return 'Please try again.';
-  }
-}
+import 'package:merokotha/shared/widgets/listing_purpose_selector.dart';
 
 class UploadListingScreen extends ConsumerStatefulWidget {
   final ListingModel? listing;
@@ -66,6 +40,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
 
   final _titleCtrl = TextEditingController();
   final _rentCtrl = TextEditingController();
+  final _saleCtrl = TextEditingController();
   final _depositCtrl = TextEditingController();
   final _floorCtrl = TextEditingController();
   final _totalFloorsCtrl = TextEditingController();
@@ -77,6 +52,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
   bool _hideName = false;
 
   String _roomType = 'room';
+  ListingPurpose _purpose = ListingPurpose.rent;
   FurnishingType _furnishing = FurnishingType.unfurnished;
   List<String> _facilities = [];
   DateTime _availableFrom = DateTime.now();
@@ -101,7 +77,11 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
     final l = widget.listing;
     if (l != null) {
       _titleCtrl.text = l.title;
-      _rentCtrl.text = l.rentPerMonth.toStringAsFixed(0);
+      _purpose = l.purpose;
+      _rentCtrl.text = l.rentPerMonth > 0
+          ? l.rentPerMonth.toStringAsFixed(0)
+          : '';
+      _saleCtrl.text = l.salePrice > 0 ? l.salePrice.toStringAsFixed(0) : '';
       _depositCtrl.text = l.depositAmount > 0
           ? l.depositAmount.toStringAsFixed(0)
           : '';
@@ -128,6 +108,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
   void dispose() {
     _titleCtrl.dispose();
     _rentCtrl.dispose();
+    _saleCtrl.dispose();
     _depositCtrl.dispose();
     _floorCtrl.dispose();
     _totalFloorsCtrl.dispose();
@@ -267,10 +248,15 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
     }
   }
 
+  double get _parsedPrice => _purpose == ListingPurpose.sale
+      ? (double.tryParse(_saleCtrl.text.trim()) ?? 0)
+      : (double.tryParse(_rentCtrl.text.trim()) ?? 0);
+
   Future<void> _submitCreate() async {
     final user = await ref.read(currentUserProvider.future);
     if (user == null) return;
 
+    final isSale = _purpose == ListingPurpose.sale;
     final id = await ref
         .read(uploadListingProvider.notifier)
         .uploadListing(
@@ -279,8 +265,10 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
           ownerPhotoUrl: user.photoUrl,
           title: _titleCtrl.text.trim(),
           roomType: _roomType,
-          rentPerMonth: double.parse(_rentCtrl.text.trim()),
-          depositAmount: _parsedDeposit,
+          rentPerMonth: isSale ? 0 : _parsedPrice,
+          depositAmount: isSale ? 0 : _parsedDeposit,
+          salePrice: isSale ? _parsedPrice : 0,
+          purpose: _purpose,
           floor: int.tryParse(_floorCtrl.text.trim()) ?? 0,
           totalFloors: int.tryParse(_totalFloorsCtrl.text.trim()) ?? 1,
           furnishing: _furnishing,
@@ -311,7 +299,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Listing saved, but photo upload failed (${e.code}). ${_photoHint(e.code)}',
+                'Listing saved, but photo upload failed (${e.code}). ${photoHintForStorageCode(e.code)}',
               ),
               backgroundColor: AppColors.error,
             ),
@@ -333,7 +321,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
       }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Listing submitted for review!'),
+          content: Text('Listing published!'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -351,8 +339,14 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
           listingId: listingId,
           title: _titleCtrl.text.trim(),
           roomType: _roomType,
-          rentPerMonth: double.parse(_rentCtrl.text.trim()),
-          depositAmount: _parsedDeposit,
+          rentPerMonth: _purpose == ListingPurpose.sale
+              ? 0
+              : _parsedPrice,
+          depositAmount: _purpose == ListingPurpose.sale
+              ? 0
+              : _parsedDeposit,
+          salePrice: _purpose == ListingPurpose.sale ? _parsedPrice : 0,
+          purpose: _purpose,
           floor: int.tryParse(_floorCtrl.text.trim()) ?? 0,
           totalFloors: int.tryParse(_totalFloorsCtrl.text.trim()) ?? 1,
           furnishing: _furnishing,
@@ -392,7 +386,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Listing updated, but photo upload failed (${e.code}). ${_photoHint(e.code)}',
+                'Listing updated, but photo upload failed (${e.code}). ${photoHintForStorageCode(e.code)}',
               ),
               backgroundColor: AppColors.error,
             ),
@@ -414,7 +408,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
       }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Changes saved — sent back for review.'),
+          content: Text('Changes saved.'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -453,36 +447,6 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (_isEdit && widget.listing!.isPendingReview)
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(AppSizes.md),
-                  decoration: BoxDecoration(
-                    color: AppColors.warningLight,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-                    border: Border.all(color: AppColors.warning),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(
-                        Icons.hourglass_top_rounded,
-                        size: 18,
-                        color: AppColors.warning,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Under review — saving will resubmit it for approval.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.grey800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ListingPhotoManager(
                 existingUrls: _keptUrls,
                 onExistingChanged: (urls) =>
@@ -539,7 +503,7 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
                         ),
                       ),
                     ),
-                    items: _roomTypes
+                    items: kRoomTypeOptions
                         .map(
                           (t) => DropdownMenuItem(
                             value: t.$1,
@@ -556,6 +520,13 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
                     onChanged: (v) => setState(() => _roomType = v ?? 'room'),
                   ),
 
+                  const SizedBox(height: AppSizes.md),
+                  const UploadFormLabel('Listing purpose'),
+                  const SizedBox(height: 8),
+                  ListingPurposeSelector(
+                    selected: _purpose,
+                    onChanged: (v) => setState(() => _purpose = v),
+                  ),
                   const SizedBox(height: AppSizes.md),
                   const UploadFormLabel('Furnishing'),
                   const SizedBox(height: 8),
@@ -581,18 +552,27 @@ class _UploadListingScreenState extends ConsumerState<UploadListingScreen> {
               UploadFormCard(
                 title: 'Pricing',
                 children: [
-                  MkPriceField(
-                    label: 'Rent / month',
-                    hint: '8000',
-                    controller: _rentCtrl,
-                    validator: Validators.price,
-                  ),
-                  const SizedBox(height: AppSizes.md),
-                  MkPriceField(
-                    label: 'Deposit (optional)',
-                    hint: '0',
-                    controller: _depositCtrl,
-                  ),
+                  if (_purpose == ListingPurpose.sale)
+                    MkPriceField(
+                      label: 'Sale price',
+                      hint: '5000000',
+                      controller: _saleCtrl,
+                      validator: Validators.price,
+                    )
+                  else ...[
+                    MkPriceField(
+                      label: 'Rent / month',
+                      hint: '8000',
+                      controller: _rentCtrl,
+                      validator: Validators.price,
+                    ),
+                    const SizedBox(height: AppSizes.md),
+                    MkPriceField(
+                      label: 'Deposit (optional)',
+                      hint: '0',
+                      controller: _depositCtrl,
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 16),

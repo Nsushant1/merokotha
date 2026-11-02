@@ -24,19 +24,24 @@ class LandingToggleView extends StatelessWidget {
         child: InkWell(
           onTap: onToggle,
           borderRadius: BorderRadius.circular(10),
-          child: Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: LandingTheme.hairline, width: 1),
-            ),
-            child: Icon(
-              isGrid
-                  ? Icons.format_list_bulleted_rounded
-                  : Icons.grid_view_rounded,
-              semanticLabel: tooltip,
-              color: LandingTheme.accent,
-              size: 16,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: LandingTheme.hairline, width: 1),
+                ),
+                child: Icon(
+                  isGrid
+                      ? Icons.format_list_bulleted_rounded
+                      : Icons.grid_view_rounded,
+                  semanticLabel: tooltip,
+                  color: LandingTheme.accent,
+                  size: 16,
+                ),
+              ),
             ),
           ),
         ),

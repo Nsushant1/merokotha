@@ -36,6 +36,7 @@ class ChatInputBar extends StatelessWidget {
         children: [
           _RoundIconTap(
             onTap: enabled ? onImage : null,
+            tooltip: 'Attach photo',
             icon: Icons.image_outlined,
             background: AppColors.backgroundSecondary,
             iconColor: AppColors.grey600,
@@ -78,8 +79,9 @@ class ChatInputBar extends StatelessWidget {
               final active = enabled && !isSending && hasText;
               return _RoundIconTap(
                 onTap: active ? onSend : null,
+                tooltip: isSending ? 'Sending message' : 'Send message',
                 icon: isSending ? Icons.more_horiz_rounded : Icons.send_rounded,
-                background: active ? AppColors.accent : AppColors.grey100,
+                background: active ? AppColors.primary : AppColors.grey100,
                 iconColor: Colors.white,
                 shadow: active,
                 loading: isSending,
@@ -94,6 +96,7 @@ class ChatInputBar extends StatelessWidget {
 
 class _RoundIconTap extends StatelessWidget {
   final VoidCallback? onTap;
+  final String? tooltip;
   final IconData icon;
   final Color background;
   final Color iconColor;
@@ -102,6 +105,7 @@ class _RoundIconTap extends StatelessWidget {
 
   const _RoundIconTap({
     required this.onTap,
+    this.tooltip,
     required this.icon,
     required this.background,
     required this.iconColor,
@@ -111,7 +115,7 @@ class _RoundIconTap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final button = Material(
       color: background,
       shape: const CircleBorder(),
       elevation: 0,
@@ -139,6 +143,14 @@ class _RoundIconTap extends StatelessWidget {
               : Icon(icon, size: 19, color: iconColor),
         ),
       ),
+    );
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: tooltip,
+      child: tooltip == null
+          ? button
+          : Tooltip(message: tooltip!, child: button),
     );
   }
 }

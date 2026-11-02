@@ -9,83 +9,131 @@ import 'package:merokotha/core/theme/app_decorations.dart';
 import 'package:merokotha/core/utils/formatters.dart';
 import 'package:merokotha/core/utils/responsive.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
+import 'package:merokotha/features/customer/presentation/widgets/listing_card.dart';
 import 'package:merokotha/features/customer/providers/customers_providers.dart';
+import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:merokotha/shared/models/user_model.dart';
 import 'package:merokotha/shared/widgets/login_sheet.dart';
 import 'package:merokotha/shared/widgets/shimmer_loading.dart';
 
-class MoreRoomsSection extends ConsumerWidget {
+/// Shared guest guard for the favourite buttons: signed-out users get the
+/// login sheet, everyone else toggles the listing favourite.
+void _toggleFavourite(
+  BuildContext context,
+  WidgetRef ref,
+  UserModel? user,
+  ListingModel listing,
+) {
+  if (user == null) {
+    showLoginSheet(context);
+    return;
+  }
+  ref.read(favouriteProvider.notifier).toggle(listing);
+}
+
+/// Full "More rooms" section for Room Detail, rendered as lazily-built
+/// slivers so every relevant listing is shown without an arbitrary cap.
+///
+/// Splice directly into the detail [CustomScrollView.slivers] — cards are
+/// built only when scrolled into view (same lazy pattern as
+/// [RoomFeedSlivers]), so the uncapped list stays smooth. Header,
+/// spacing, columns and card UI are unchanged from the boxed version.
+class MoreRoomsSlivers extends ConsumerWidget {
   final String excludeListingId;
 
-  const MoreRoomsSection({super.key, required this.excludeListingId});
+  const MoreRoomsSlivers({super.key, required this.excludeListingId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final similarAsync = ref.watch(similarListingsProvider(excludeListingId));
     final userAsync = ref.watch(currentUserProvider);
     final favIds = ref.watch(favouriteIdsProvider).asData?.value ?? [];
+    // Shared with Landing/Home/Search: list is the default everywhere.
+    final isGrid = ref.watch(roomViewModeProvider);
     final textTheme = Theme.of(context).textTheme;
 
     return similarAsync.when(
-      loading: () => const SizedBox.shrink(),
-      error: (_, _) => const SizedBox.shrink(),
+      loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
+      error: (_, _) => const SliverToBoxAdapter(child: SizedBox.shrink()),
       data: (listings) {
-        if (listings.isEmpty) return const SizedBox.shrink();
+        if (listings.isEmpty) {
+          return const SliverToBoxAdapter(child: SizedBox.shrink());
+        }
 
         final columns = MkBreakpoints.isMobile(context) ? 2 : 3;
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'More rooms for you',
-                      style: textTheme.titleLarge,
+        return SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'More rooms for you',
+                        style: textTheme.titleLarge,
+                      ),
                     ),
-                  ),
-                  Text('${listings.length} found', style: textTheme.bodySmall),
-                ],
-              ),
-
-              const SizedBox(height: 14),
-
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  mainAxisSpacing: 14,
-                  crossAxisSpacing: 14,
-                  childAspectRatio: 0.68,
+                    Text('${listings.length} found', style: textTheme.bodySmall),
+                  ],
                 ),
-                itemCount: listings.length,
-                itemBuilder: (ctx, i) {
-                  final listing = listings[i];
-                  final isFav = favIds.contains(listing.id);
-                  return _RoomGridCard(
-                    listing: listing,
-                    isFav: isFav,
-                    onFavourite: () {
-                      if (userAsync.asData?.value == null) {
-                        showLoginSheet(context);
-                        return;
-                      }
-                      ref.read(favouriteProvider.notifier).toggle(listing);
-                    },
-                    onTap: () => context.push(
-                      AppRoutes.roomDetail.replaceAll(':id', listing.id),
-                    ),
-                  );
-                },
               ),
-            ],
-          ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 14)),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              sliver: isGrid
+                  ? SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 14,
+                        childAspectRatio: 0.68,
+                      ),
+                      delegate: SliverChildBuilderDelegate((ctx, i) {
+                        final listing = listings[i];
+                        final isFav = favIds.contains(listing.id);
+                        return _RoomGridCard(
+                          listing: listing,
+                          isFav: isFav,
+                          onFavourite: () => _toggleFavourite(
+                            context,
+                            ref,
+                            userAsync.asData?.value,
+                            listing,
+                          ),
+                          onTap: () => context.push(
+                            AppRoutes.roomDetail.replaceAll(':id', listing.id),
+                          ),
+                        );
+                      }, childCount: listings.length),
+                    )
+                  : SliverList.separated(
+                      itemCount: listings.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (ctx, i) {
+                        final listing = listings[i];
+                        return ListingRow(
+                          listing: listing,
+                          isFavourited: favIds.contains(listing.id),
+                          onFavourite: () => _toggleFavourite(
+                            context,
+                            ref,
+                            userAsync.asData?.value,
+                            listing,
+                          ),
+                          onTap: () => context.push(
+                            AppRoutes.roomDetail.replaceAll(':id', listing.id),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
         );
       },
     );
@@ -249,17 +297,18 @@ class _RoomGridCard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  Formatters.npr(listing.rentPerMonth),
+                                  Formatters.npr(listing.displayPrice),
                                   style: textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                Text(
-                                  '/month',
-                                  style: textTheme.bodySmall?.copyWith(
-                                    fontSize: 11,
+                                if (listing.isForRent)
+                                  Text(
+                                    '/month',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      fontSize: 11,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                           ),

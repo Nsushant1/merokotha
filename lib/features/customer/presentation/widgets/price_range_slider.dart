@@ -62,10 +62,10 @@ class _PriceRangeSliderState extends State<PriceRangeSlider> {
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: AppColors.accent,
+            activeTrackColor: AppColors.primary,
             inactiveTrackColor: AppColors.grey200,
-            thumbColor: AppColors.accent,
-            overlayColor: AppColors.accentLight,
+            thumbColor: AppColors.primary,
+            overlayColor: AppColors.primaryLight,
             trackHeight: 3,
           ),
           child: RangeSlider(
@@ -73,8 +73,10 @@ class _PriceRangeSliderState extends State<PriceRangeSlider> {
             min: _min,
             max: _max,
             divisions: 100,
-            onChanged: (v) {
-              setState(() => _values = v);
+            // Live thumb movement stays local; the Firestore query only
+            // fires on release to avoid a query per drag tick.
+            onChanged: (v) => setState(() => _values = v),
+            onChangeEnd: (v) {
               widget.onChanged(
                 v.start <= _min ? null : v.start,
                 v.end >= _max ? null : v.end,

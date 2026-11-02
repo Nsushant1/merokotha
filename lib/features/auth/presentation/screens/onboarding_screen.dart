@@ -441,7 +441,7 @@ class _Field extends StatelessWidget {
           style: GoogleFonts.dmSans(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: AppColors.grey400,
+            color: AppColors.grey600,
             letterSpacing: 0.5,
           ),
         ),
@@ -463,7 +463,7 @@ class _Field extends StatelessWidget {
             hintText: hint,
             hintStyle: GoogleFonts.dmSans(
               fontSize: 14,
-              color: AppColors.grey200,
+              color: AppColors.grey600,
             ),
             prefixIcon: Icon(icon, size: 18, color: AppColors.grey400),
             filled: true,

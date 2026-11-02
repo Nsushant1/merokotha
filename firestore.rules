@@ -240,9 +240,9 @@ service cloud.firestore {
       // (ownerId == their uid, no agentId) — browsing and posting are
       // capabilities of one account, not separate roles.
       // Listing goes active immediately — no payment required.
-      // New listings always start as `verificationStatus == 'pending'`;
-      // only an admin decision moves them to verified/rejected.
-      // Missing verificationStatus is treated as legacy pending.
+      // New listings are `verificationStatus == 'verified'`: rooms need no
+      // admin approval. Missing verificationStatus reads as legacy pending
+      // and stays visible; `status` alone gates visibility.
       allow create: if isAuth() && notBanned()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.get('agentId', null) == null
@@ -251,7 +251,7 @@ service cloud.firestore {
             'rentPerMonth', 'status', 'createdAt'
           ])
         && request.resource.data.status == 'active'
-        && request.resource.data.get('verificationStatus', 'pending') == 'pending'
+        && request.resource.data.get('verificationStatus', 'verified') == 'verified'
         && request.resource.data.get('verifiedAt', null) == null
         && request.resource.data.get('verifiedBy', null) == null
         && request.resource.data.get('verificationReason', null) == null
@@ -259,7 +259,16 @@ service cloud.firestore {
         && request.resource.data.get('reviewedBy', null) == null
         && request.resource.data.get('reviewReason', null) == null
         && request.resource.data.rentPerMonth is number
-        && request.resource.data.rentPerMonth > 0
+        && request.resource.data.get('salePrice', 0) is number
+        && request.resource.data.get('salePrice', 0) >= 0
+        && request.resource.data.get('depositAmount', 0) is number
+        && request.resource.data.get('depositAmount', 0) >= 0
+        && request.resource.data.get('purpose', 'rent') in ['rent', 'sale']
+        && (
+          request.resource.data.get('purpose', 'rent') == 'sale'
+          ? request.resource.data.get('salePrice', 0) > 0
+          : request.resource.data.rentPerMonth > 0
+        )
         && validTour(request.resource.data.get('tourScenes', []), listingId);
 
       // Verified agents post on behalf of owners: ownerId and agentId are
@@ -279,7 +288,7 @@ service cloud.firestore {
         && request.resource.data.ownerName.size() > 0
         && request.resource.data.get('ownerPhone', null) == null
         && request.resource.data.status == 'active'
-        && request.resource.data.get('verificationStatus', 'pending') == 'pending'
+        && request.resource.data.get('verificationStatus', 'verified') == 'verified'
         && request.resource.data.get('verifiedAt', null) == null
         && request.resource.data.get('verifiedBy', null) == null
         && request.resource.data.get('verificationReason', null) == null
@@ -287,7 +296,16 @@ service cloud.firestore {
         && request.resource.data.get('reviewedBy', null) == null
         && request.resource.data.get('reviewReason', null) == null
         && request.resource.data.rentPerMonth is number
-        && request.resource.data.rentPerMonth > 0
+        && request.resource.data.get('salePrice', 0) is number
+        && request.resource.data.get('salePrice', 0) >= 0
+        && request.resource.data.get('depositAmount', 0) is number
+        && request.resource.data.get('depositAmount', 0) >= 0
+        && request.resource.data.get('purpose', 'rent') in ['rent', 'sale']
+        && (
+          request.resource.data.get('purpose', 'rent') == 'sale'
+          ? request.resource.data.get('salePrice', 0) > 0
+          : request.resource.data.rentPerMonth > 0
+        )
         && validTour(request.resource.data.get('tourScenes', []), listingId);
 
       // FIXED: ownerId and createdAt are immutable — previously an owner
@@ -298,9 +316,10 @@ service cloud.firestore {
       // (For agent listings, ownerId is the agent's uid, so the agent
       // who posted it can update it.)
       //
-      // Verification: every lister edit returns the listing to `pending`
-      // (only admins may set verified/rejected + review fields), and only
-      // admins may move a listing into or out of `suspended`.
+      // Verification: no approval step exists — lister writes always
+      // carry `verificationStatus == 'verified'` (only admins may set
+      // review fields via suspend/restore), and only admins may move a
+      // listing into or out of `suspended`.
       allow update: if isAdmin() ||
         (isAuth() && notBanned() && resource.data.ownerId == request.auth.uid
           && request.resource.data.ownerId == resource.data.ownerId
@@ -308,9 +327,9 @@ service cloud.firestore {
           && request.resource.data.createdAt == resource.data.createdAt
           && request.resource.data.status in ['active', 'paused', 'rented']
           && validTour(request.resource.data.get('tourScenes', []), listingId)
-          // Content edits return the listing to `pending` review; a pure
+          // A content edit keeps the listing verified; a pure
           // availability toggle (pause/resume/rented) preserves the verdict.
-          && (request.resource.data.get('verificationStatus', 'pending') == 'pending'
+          && (request.resource.data.get('verificationStatus', 'verified') == 'verified'
             || onlyFields(['status', 'updatedAt']))
           && request.resource.data.get('status', '') != 'suspended'
           && resource.data.get('status', '') != 'suspended'
@@ -320,7 +339,23 @@ service cloud.firestore {
           // Top-level `ownerPhone` is legacy: it may stay or be removed,
           // never set — new contact details go to `ownerContact`.
           && (request.resource.data.get('ownerPhone', null) == null
-            || request.resource.data.get('ownerPhone', null) == resource.data.get('ownerPhone', null)));
+            || request.resource.data.get('ownerPhone', null) == resource.data.get('ownerPhone', null))
+          // Pricing stays valid on every lister edit (mirrors create):
+          // sale listings carry a positive salePrice, rentals a positive
+          // rentPerMonth; purpose is always a known value and money
+          // fields are non-negative numbers. Legacy docs without `purpose`
+          // read as 'rent'. Admins bypass via the isAdmin() clause above.
+          && request.resource.data.get('purpose', 'rent') in ['rent', 'sale']
+          && request.resource.data.get('rentPerMonth', null) is number
+          && request.resource.data.get('salePrice', 0) is number
+          && request.resource.data.get('salePrice', 0) >= 0
+          && request.resource.data.get('depositAmount', 0) is number
+          && request.resource.data.get('depositAmount', 0) >= 0
+          && (
+            request.resource.data.get('purpose', 'rent') == 'sale'
+            ? request.resource.data.get('salePrice', 0) > 0
+            : request.resource.data.get('rentPerMonth', 0) > 0
+          ));
 
       // Anyone may bump the view counter by exactly one — it is display-only
       // and the detail screen is reachable without sign-in. Steps are fixed
@@ -352,10 +387,9 @@ service cloud.firestore {
         // The posting agent (or admin) maintains the contact. Phone must be
         // a non-empty string; name is stored alongside for the agent's
         // inquiry banner. Contact edits are blocked once the listing is
-        // verified or suspended (admin-controlled states).
+        // suspended (an admin-controlled state).
         allow create, update: if isAdmin() || (isAuth() && notBanned()
           && get(/databases/$(database)/documents/listings/$(listingId)).data.ownerId == request.auth.uid
-          && getAfter(/databases/$(database)/documents/listings/$(listingId)).data.get('verificationStatus', null) != 'verified'
           && getAfter(/databases/$(database)/documents/listings/$(listingId)).data.get('status', '') != 'suspended'
           && request.resource.data.keys().hasAll(['name', 'phone'])
           && request.resource.data.name is string

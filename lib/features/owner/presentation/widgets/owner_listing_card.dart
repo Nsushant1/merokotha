@@ -86,7 +86,9 @@ class OwnerListingCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: statusColor,
-                        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusFull,
+                        ),
                       ),
                       child: Text(
                         statusLabel,
@@ -99,7 +101,10 @@ class OwnerListingCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    StatusBadge.fromVerification(listing.verificationStatus),
+                    ListingTypeBadge(
+                      label: listing.purposeLabel,
+                      forSale: listing.isForSale,
+                    ),
                   ],
                 ),
               ),
@@ -117,30 +122,32 @@ class OwnerListingCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_rounded,
-                      size: 13,
-                      color: AppColors.accent,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        listing.address ?? '',
-                        style: textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                if ((listing.address ?? '').isNotEmpty) ...[
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_rounded,
+                        size: 13,
+                        color: AppColors.primary,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          listing.address ?? '',
+                          style: textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Rs. ${listing.rentPerMonth.toStringAsFixed(0)}',
+                      'Rs. ${listing.displayPrice.toStringAsFixed(0)}${listing.isForRent ? '/mo' : ''}',
                       style: textTheme.titleSmall?.copyWith(
                         color: AppColors.price,
                         fontWeight: FontWeight.w800,
@@ -151,6 +158,7 @@ class OwnerListingCard extends StatelessWidget {
                         _IconBtn(
                           icon: Icons.visibility_outlined,
                           color: AppColors.info,
+                          tooltip: 'View listing',
                           onTap: () => context.push(
                             AppRoutes.roomDetail.replaceAll(':id', listing.id),
                           ),
@@ -159,6 +167,7 @@ class OwnerListingCard extends StatelessWidget {
                         _IconBtn(
                           icon: Icons.edit_outlined,
                           color: AppColors.grey600,
+                          tooltip: 'Edit listing',
                           onTap: () => context.push(
                             editRoute ?? AppRoutes.uploadListing,
                             extra: listing,
@@ -173,6 +182,7 @@ class OwnerListingCard extends StatelessWidget {
                         _IconBtn(
                           icon: Icons.delete_outline_rounded,
                           color: AppColors.error,
+                          tooltip: 'Delete listing',
                           onTap: onDelete,
                         ),
                       ],
@@ -203,6 +213,7 @@ class _StatusMenuBtn extends StatelessWidget {
       return const _IconBtn(
         icon: Icons.lock_outline_rounded,
         color: AppColors.error,
+        tooltip: 'Suspended — contact support to restore',
         onTap: _noop,
       );
     }
@@ -249,7 +260,8 @@ class _StatusMenuBtn extends StatelessWidget {
   }
 }
 
-class _ImagePlaceholder extends StatelessWidget {  const _ImagePlaceholder();
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder();
 
   @override
   Widget build(BuildContext context) {

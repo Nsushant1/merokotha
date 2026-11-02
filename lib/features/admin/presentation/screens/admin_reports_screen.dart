@@ -82,7 +82,6 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 0),
     );
   }
 
@@ -248,7 +247,7 @@ class _ReportCardState extends ConsumerState<_ReportCard> {
           const SizedBox(height: 4),
           Text(
             '${r.category} · by ${r.reporterName ?? r.reporterId} · ${Formatters.timeAgo(r.createdAt)}',
-            style: const TextStyle(fontSize: 12, color: AppColors.grey400),
+            style: const TextStyle(fontSize: 12, color: AppColors.grey600),
           ),
           if (r.details.isNotEmpty) ...[
             const SizedBox(height: 6),
@@ -298,7 +297,9 @@ class _ReportCardState extends ConsumerState<_ReportCard> {
                   }, outlined: true),
                 ],
               ),
-          ] else ...[
+          ] else if (r.status == ReportStatus.resolved) ...[
+            // Restoring only makes sense for resolved reports: a dismissed
+            // report was judged unactionable, so there is nothing to undo.
             const SizedBox(height: 12),
             _btn('Restore listing', AppColors.info, _restore, outlined: true),
           ],
@@ -318,18 +319,22 @@ class _ReportCardState extends ConsumerState<_ReportCard> {
     child: InkWell(
       borderRadius: BorderRadius.circular(AppSizes.radiusMd),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-          border: Border.all(color: color),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: outlined ? color : Colors.white,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+            border: Border.all(color: color),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: outlined ? color : Colors.white,
+            ),
           ),
         ),
       ),

@@ -8,7 +8,6 @@ import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 import 'package:merokotha/features/customer/providers/customers_providers.dart';
 
 import 'dart:ui' as ui;
@@ -29,6 +28,14 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
   final _mapController = MapController();
   ListingModel? _selectedListing;
   bool _locating = false;
+
+  /// Marker cache: rebuilding every marker (and the marker layer diff) on
+  /// each setState is wasted when neither the data nor the selection
+  /// changed — e.g. locate-button spinners or deselect taps on an empty
+  /// selection. Invalidated by list identity or selection change.
+  List<ListingModel>? _markerSource;
+  String? _markerSelectedId;
+  List<Marker>? _markerCache;
 
   static const _kathmandu = LatLng(27.7172, 85.3240);
 
@@ -83,7 +90,15 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
   }
 
   List<Marker> _buildMarkers(List<ListingModel> listings) {
-    return listings.where((l) => l.geoPoint != null).map((l) {
+    final selectedId = _selectedListing?.id;
+    if (_markerCache != null &&
+        identical(_markerSource, listings) &&
+        _markerSelectedId == selectedId) {
+      return _markerCache!;
+    }
+    _markerSource = listings;
+    _markerSelectedId = selectedId;
+    return _markerCache = listings.where((l) => l.geoPoint != null).map((l) {
       final isSelected = _selectedListing?.id == l.id;
       // Boxes carry headroom above the pill + pointer so long prices
       // (single-line, see _PriceMarker) never overflow the bottom, even
@@ -96,7 +111,7 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
           onTap: () => setState(() {
             _selectedListing = _selectedListing?.id == l.id ? null : l;
           }),
-          child: _PriceMarker(price: l.rentPerMonth, isSelected: isSelected),
+          child: _PriceMarker(price: l.displayPrice, isSelected: isSelected),
         ),
       );
     }).toList();
@@ -105,14 +120,16 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
   @override
   Widget build(BuildContext context) {
     final listingsAsync = ref.watch(mapListingsProvider);
-    final favIds = ref.watch(favouriteIdsProvider).asData?.value ?? [];
 
     return Scaffold(
       body: Stack(
         children: [
           listingsAsync.when(
             loading: () => const MkLoading(fullScreen: false),
-            error: (e, _) => MkErrorWidget(message: e.toString()),
+            error: (e, _) => MkErrorWidget(
+              message: e.toString(),
+              onRetry: () => ref.invalidate(mapListingsProvider),
+            ),
             data: (listings) => FlutterMap(
               mapController: _mapController,
               options: MapOptions(
@@ -143,43 +160,56 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
               children: [
                 MkMapButton(
                   icon: Icons.arrow_back_ios_new_rounded,
+                  tooltip: 'Back',
                   onTap: () => context.pop(),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: GestureDetector(
-                    onTap: () => context.push(AppRoutes.search),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 11,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
+                  child: Semantics(
+                    button: true,
+                    label: 'Search on map',
+                    hint: 'Opens search',
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 8,
+                        onTap: () => context.push(AppRoutes.search),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
                           ),
-                        ],
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(
-                            Icons.search_rounded,
-                            size: 18,
-                            color: AppColors.grey400,
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            'Search on map...',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.grey400,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusMd,
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.08),
+                                blurRadius: 8,
+                              ),
+                            ],
                           ),
-                        ],
+                          child: const Row(
+                            children: [
+                              Icon(
+                                Icons.search_rounded,
+                                size: 18,
+                                color: AppColors.grey400,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'Search on map...',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.grey600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -189,6 +219,7 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
                   icon: _locating
                       ? Icons.hourglass_top_rounded
                       : Icons.my_location_rounded,
+                  tooltip: 'Go to my location',
                   onTap: _goToMyLocation,
                 ),
               ],
@@ -243,10 +274,6 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
               right: 12,
               child: _ListingPreviewCard(
                 listing: _selectedListing!,
-                isFavourited: favIds.contains(_selectedListing!.id),
-                onFavourite: () => ref
-                    .read(favouriteProvider.notifier)
-                    .toggle(_selectedListing!),
                 onTap: () => context.push(
                   AppRoutes.roomDetail.replaceAll(':id', _selectedListing!.id),
                 ),
@@ -254,7 +281,6 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
             ),
         ],
       ),
-      bottomNavigationBar: const HomeBottomNav(currentIndex: 0),
     );
   }
 }
@@ -336,126 +362,169 @@ class _TrianglePainter extends CustomPainter {
   bool shouldRepaint(_TrianglePainter old) => old.color != color;
 }
 
-class _ListingPreviewCard extends StatelessWidget {
+class _ListingPreviewCard extends ConsumerWidget {
   final ListingModel listing;
-  final bool isFavourited;
-  final VoidCallback onFavourite;
   final VoidCallback onTap;
 
-  const _ListingPreviewCard({
-    required this.listing,
-    required this.isFavourited,
-    required this.onFavourite,
-    required this.onTap,
-  });
+  const _ListingPreviewCard({required this.listing, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSizes.md),
-        decoration: BoxDecoration(
-          color: Colors.white,
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Favourite state lives here — not in the map screen — so toggling a
+    // heart rebuilds this card only, not the FlutterMap and all markers.
+    final favIds = ref.watch(favouriteIdsProvider).asData?.value ?? [];
+    final isFavourited = favIds.contains(listing.id);
+    return Semantics(
+      button: true,
+      label: 'Open ${listing.title}',
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        child: InkWell(
           borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-          boxShadow: AppSizes.shadowRaised,
-        ),
-        child: Row(
-          children: [
-            // Photo
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-              child: listing.photoUrls.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: listing.photoUrls.first,
-                      width: 76,
-                      height: 76,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => ShimmerLoading(
-                        child: ShimmerBox(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(AppSizes.md),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+              boxShadow: AppSizes.shadowRaised,
+            ),
+            child: Row(
+              children: [
+                // Photo
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                  child: listing.photoUrls.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: listing.photoUrls.first,
+                          cacheKey: 'customer-map-${listing.id}',
+                          memCacheWidth: 200,
+                          maxWidthDiskCache: 400,
                           width: 76,
                           height: 76,
-                          borderRadius: BorderRadius.zero,
-                        ),
-                      ),
-                      errorWidget: (_, _, _) => _imgPlaceholder,
-                    )
-                  : _imgPlaceholder,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    listing.title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.grey900,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 3),
-                  if (listing.address != null)
-                    Text(
-                      listing.address!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.grey400,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  const SizedBox(height: 6),
-                  Row(
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => ShimmerLoading(
+                            child: ShimmerBox(
+                              width: 76,
+                              height: 76,
+                              borderRadius: BorderRadius.zero,
+                            ),
+                          ),
+                          errorWidget: (_, _, _) => _imgPlaceholder,
+                        )
+                      : _imgPlaceholder,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Bounded so long prices ellipsize instead of
-                      // overflowing the row on narrow screens.
-                      Expanded(child: PriceBadge(amount: listing.rentPerMonth)),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
+                      Text(
+                        listing.title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.grey900,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.grey50,
-                          borderRadius: BorderRadius.circular(
-                            AppSizes.radiusFull,
-                          ),
-                        ),
-                        child: Text(
-                          listing.roomTypeLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 3),
+                      if (listing.address != null)
+                        Text(
+                          listing.address!,
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             color: AppColors.grey600,
-                            fontWeight: FontWeight.w500,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          // Bounded so long prices ellipsize instead of
+                          // overflowing the row on narrow screens.
+                          Expanded(
+                            child: PriceBadge(
+                              amount: listing.displayPrice,
+                              showPerMonth: listing.isForRent,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.grey50,
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusFull,
+                              ),
+                            ),
+                            child: Text(
+                              listing.roomTypeLabel,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.grey600,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Fav button
-            GestureDetector(
-              onTap: onFavourite,
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Icon(
-                  isFavourited
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: isFavourited ? AppColors.error : AppColors.grey400,
-                  size: 22,
                 ),
-              ),
+                const SizedBox(width: 8),
+                // Fav button (44px target, labelled; nested taps win the
+                // gesture arena so this never opens the detail beneath).
+                Semantics(
+                  button: true,
+                  label: isFavourited
+                      ? 'Remove ${listing.title} from favourites'
+                      : 'Save ${listing.title} to favourites',
+                  child: Tooltip(
+                    message: isFavourited
+                        ? 'Remove from favourites'
+                        : 'Save to favourites',
+                    child: Material(
+                      color: Colors.white,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => ref
+                            .read(favouriteProvider.notifier)
+                            .toggle(listing),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.border,
+                              width: 1,
+                            ),
+                          ),
+                          child: Icon(
+                            isFavourited
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: isFavourited
+                                ? AppColors.error
+                                : AppColors.grey400,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

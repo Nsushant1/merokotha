@@ -28,7 +28,10 @@ class ChatListScreen extends ConsumerWidget {
       appBar: const MkAppBar(title: 'Messages', showBack: false),
       body: chatsAsync.when(
         loading: () => const _ChatListSkeleton(),
-        error: (e, _) => MkErrorWidget(message: e.toString()),
+        error: (e, _) => MkErrorWidget(
+          message: e.toString(),
+          onRetry: () => ref.invalidate(myChatsProvider),
+        ),
         data: (chats) {
           if (chats.isEmpty) {
             return const MkEmptyState(
@@ -129,7 +132,7 @@ class _ChatTile extends StatelessWidget {
                                 fontSize: 11,
                                 color: hasUnread
                                     ? AppColors.primary
-                                    : AppColors.grey400,
+                                    : AppColors.grey600,
                                 fontWeight: hasUnread
                                     ? FontWeight.w600
                                     : FontWeight.w400,

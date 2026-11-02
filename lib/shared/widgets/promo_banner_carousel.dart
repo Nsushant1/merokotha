@@ -161,6 +161,11 @@ class _CarouselShellState extends State<_CarouselShell> {
       if (!mounted || !_controller.hasClients) return;
       // Don't fight the user mid-swipe or an in-flight animation.
       if (_controller.position.isScrollingNotifier.value) return;
+      // Skip auto-scroll when reduced motion is requested.
+      final ctx = _controller.hasClients
+          ? _controller.position.context.storageContext
+          : null;
+      if (ctx != null && MediaQuery.disableAnimationsOf(ctx)) return;
       final next = (_index + 1) % widget.itemCount;
       _controller.animateToPage(
         next,
@@ -203,7 +208,7 @@ class _CarouselShellState extends State<_CarouselShell> {
                 decoration: BoxDecoration(
                   color: i == _index
                       ? AppColors.primary
-                      : Colors.grey.withValues(alpha: 0.4),
+                      : AppColors.inactive.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(AppSizes.radiusFull),
                 ),
               ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:merokotha/core/constants/app_colors.dart';
+import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/features/analytics/data/analytics_repository.dart';
 import 'package:merokotha/shared/models/analytics_model.dart';
 
@@ -58,9 +59,9 @@ class ContactButtons extends ConsumerWidget {
     final uri = Uri.parse('https://wa.me/$number');
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Could not open WhatsApp.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open WhatsApp.')),
+        );
       }
     }
   }
@@ -89,7 +90,7 @@ class ContactButtons extends ConsumerWidget {
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppColors.success, width: 1.5),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusMd),
                 ),
                 minimumSize: const Size(0, 48),
               ),
@@ -117,7 +118,7 @@ class ContactButtons extends ConsumerWidget {
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppColors.primary, width: 1.5),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusMd),
                 ),
                 minimumSize: const Size(0, 48),
               ),

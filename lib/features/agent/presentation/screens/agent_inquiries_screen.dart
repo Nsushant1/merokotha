@@ -8,7 +8,6 @@ import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/features/agent/data/agent_repository.dart';
 import 'package:merokotha/features/analytics/data/analytics_repository.dart';
 import 'package:merokotha/shared/models/analytics_model.dart';
-import 'package:merokotha/features/agent/presentation/widgets/agent_bottom_nav.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
 import 'package:merokotha/features/customer/data/listings_repository.dart';
 import 'package:merokotha/features/owner/data/inquiry_repository.dart';
@@ -56,7 +55,8 @@ class _AgentInquiriesScreenState extends ConsumerState<AgentInquiriesScreen>
     if (user?.isVerifiedAgent != true) {
       return Scaffold(
         backgroundColor: AppColors.backgroundSecondary,
-        appBar: const MkAppBar(title: 'Inbox', showBack: false),
+        // Pushed from the agent home: AppBar back exits, no tab owns it.
+        appBar: const MkAppBar(title: 'Inquiries'),
         body: const Padding(
           padding: EdgeInsets.all(20),
           child: MkEmptyState(
@@ -66,13 +66,12 @@ class _AgentInquiriesScreenState extends ConsumerState<AgentInquiriesScreen>
                 'Inquiries on your posted rooms will appear here after approval.',
           ),
         ),
-        bottomNavigationBar: const AgentBottomNav(currentIndex: 3),
       );
     }
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: const MkAppBar(title: 'Inbox', showBack: false, actions: []),
+      appBar: const MkAppBar(title: 'Inquiries', actions: []),
       body: Column(
         children: [
           Container(
@@ -125,7 +124,6 @@ class _AgentInquiriesScreenState extends ConsumerState<AgentInquiriesScreen>
           ),
         ],
       ),
-      bottomNavigationBar: const AgentBottomNav(currentIndex: 3),
     );
   }
 }
@@ -142,15 +140,17 @@ class _AgentInquiryTab extends ConsumerWidget {
           data: (user) {
             if (user == null) return const SizedBox.shrink();
 
-            return StreamBuilder<List<InquiryModel>>(
-              stream: ref
-                  .watch(inquiryRepositoryProvider)
-                  .watchByStatus(user.id, status),
-              builder: (context, snap) {
-                if (snap.connectionState == ConnectionState.waiting) {
-                  return const MkLoading(fullScreen: false);
-                }
-                final inquiries = snap.data ?? [];
+            // One shared listener for all tabs (see listerInquiriesProvider);
+            // each tab partitions client-side with identical filtering.
+            final inquiriesAsync = ref.watch(listerInquiriesProvider(user.id));
+            return inquiriesAsync.when(
+              loading: () => const MkLoading(fullScreen: false),
+              error: (e, _) => MkErrorWidget(
+                message: e.toString(),
+                onRetry: () => ref.invalidate(listerInquiriesProvider(user.id)),
+              ),
+              data: (all) {
+                final inquiries = inquiriesByStatus(all, status);
                 if (inquiries.isEmpty) {
                   return MkEmptyState(
                     title: 'No ${status.name} inquiries',
@@ -324,6 +324,7 @@ class _AgentInquiryTab extends ConsumerWidget {
               label: 'Reason (optional)',
               hint: 'e.g. Room is no longer available',
               controller: reasonCtrl,
+              autofocus: true,
               maxLines: 3,
             ),
           ],

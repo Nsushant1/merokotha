@@ -8,29 +8,50 @@ import 'features/auth/providers/auth_provider.dart';
 import 'features/notification/notification_providers.dart';
 
 class MeroKothaApp extends ConsumerWidget {
-  const MeroKothaApp({super.key});
+  /// Where the router opens on its very first build, decided once by the
+  /// startup bootstrap. Defaults to the public landing page (also used by
+  /// tests), so there is never a splash route to mount or navigate away
+  /// from — the first usable screen is the first screen.
+  final String initialLocation;
+
+  const MeroKothaApp({
+    super.key,
+    this.initialLocation = '/',
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(appRouterProvider);
+    final router = ref.watch(appRouterProvider(initialLocation));
     final localeCode = ref.watch(localeProvider);
-
-    // Keeps the FCM coordinator alive for the session: it registers/refreshes
-    // the device token once a user is signed in and routes notification taps
-    // into the right conversation.
-    ref.watch(notificationCoordinatorProvider);
 
     // Apply the language stored on the user document after sign-in.
     ref.listen(currentUserProvider, (_, next) {
       ref.read(localeProvider.notifier).applyRemote(next.asData?.value?.locale);
     });
 
-    return MaterialApp.router(
-      title: 'MeroKotha',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      locale: Locale(localeCode),
-      routerConfig: router,
+    // Keeps the FCM coordinator alive for the session without rebuilding
+    // the whole MaterialApp on every token/routing state change.
+    return _CoordinatorScope(
+      child: MaterialApp.router(
+        title: 'MeroKotha',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: Locale(localeCode),
+        routerConfig: router,
+      ),
     );
+  }
+}
+
+/// Scoped listener that keeps the notification coordinator alive.
+/// Watching here rebuilds only this tiny subtree, not MaterialApp.
+class _CoordinatorScope extends ConsumerWidget {
+  final Widget child;
+  const _CoordinatorScope({required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(notificationCoordinatorProvider);
+    return child;
   }
 }

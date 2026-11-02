@@ -7,8 +7,9 @@ import 'package:merokotha/features/auth/providers/auth_provider.dart';
 import 'package:merokotha/shared/models/listing_model.dart';
 import 'package:merokotha/shared/widgets/mk_button.dart';
 
-/// Verify / reject / suspend / restore sheet for one listing. Every decision
-/// is audit-logged to the shared moderation history.
+/// Suspend / restore sheet for one listing. There is no approve/reject
+/// step — rooms publish with no admin review. Every decision is
+/// audit-logged to the shared moderation history.
 Future<void> showListingReviewSheet(
   BuildContext context,
   WidgetRef ref,
@@ -55,8 +56,7 @@ class _ReviewSheetBodyState extends ConsumerState<_ReviewSheetBody> {
   ) async {
     final reason = _reasonCtrl.text.trim();
     setState(() => _busy = true);
-    final adminId =
-        (await ref.read(currentUserProvider.future))?.id ?? 'admin';
+    final adminId = (await ref.read(currentUserProvider.future))?.id ?? 'admin';
     final ok = await action(reason.isEmpty ? null : reason, adminId);
     if (!mounted) return;
     Navigator.pop(context);
@@ -107,8 +107,8 @@ class _ReviewSheetBodyState extends ConsumerState<_ReviewSheetBody> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Status: ${listing.status.name} · Review: ${listing.verificationStatus.name}',
-            style: const TextStyle(fontSize: 12, color: AppColors.grey400),
+            'Status: ${listing.status.name}',
+            style: const TextStyle(fontSize: 12, color: AppColors.grey600),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -116,65 +116,15 @@ class _ReviewSheetBodyState extends ConsumerState<_ReviewSheetBody> {
             maxLines: 3,
             maxLength: 300,
             decoration: const InputDecoration(
-              labelText: 'Review reason (shown to the lister)',
-              hintText: 'e.g. Photos are blurry — please re-upload.',
+              labelText: 'Decision note (shown to the lister)',
+              hintText: 'e.g. Reported as unavailable — temporarily hidden.',
               border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),
           if (_busy)
             const Center(child: CircularProgressIndicator())
-          else ...[
-            Row(
-              children: [
-                Expanded(
-                  child: MkButton(
-                    label: 'Verify',
-                    prefixIcon: Icons.verified_rounded,
-                    onPressed: () => _run(
-                      (reason, adminId) => ref
-                          .read(adminActionProvider.notifier)
-                          .reviewListing(
-                            listing.id,
-                            approved: true,
-                            reason: reason,
-                            decidedBy: adminId,
-                          ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: MkButton(
-                    label: 'Reject',
-                    variant: MkButtonVariant.danger,
-                    onPressed: () {
-                      if (_reasonCtrl.text.trim().isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Add a reason so the lister knows what to fix.',
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      _run(
-                        (reason, adminId) => ref
-                            .read(adminActionProvider.notifier)
-                            .reviewListing(
-                              listing.id,
-                              approved: false,
-                              reason: reason,
-                              decidedBy: adminId,
-                            ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
+          else
             MkButton(
               label: listing.isSuspended ? 'Restore' : 'Suspend',
               variant: MkButtonVariant.outline,
@@ -192,7 +142,6 @@ class _ReviewSheetBodyState extends ConsumerState<_ReviewSheetBody> {
                     ),
               ),
             ),
-          ],
         ],
       ),
     );

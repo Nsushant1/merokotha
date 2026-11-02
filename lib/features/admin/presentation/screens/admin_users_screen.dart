@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +24,23 @@ enum _UserFilter { all, pendingAgents, verifiedAgents, banned }
 class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   final _searchCtrl = TextEditingController();
   _UserFilter _filter = _UserFilter.all;
+  Timer? _queryDebounce;
+
+  @override
+  void dispose() {
+    _queryDebounce?.cancel();
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String v, WidgetRef ref) {
+    // Debounced like the customer search: each keystroke used to
+    // refetch + refilter the whole user list immediately.
+    _queryDebounce?.cancel();
+    _queryDebounce = Timer(const Duration(milliseconds: 400), () {
+      ref.read(userSearchProvider.notifier).setQuery(v);
+    });
+  }
 
   bool _matchesFilter(UserModel u) {
     switch (_filter) {
@@ -64,11 +83,11 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         children: [
           // Search bar
           Container(
-            color: AdminColors.primary,            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            color: AdminColors.primary,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: TextField(
               controller: _searchCtrl,
-              onChanged: (v) =>
-                  ref.read(userSearchProvider.notifier).setQuery(v),
+              onChanged: (v) => _onQueryChanged(v, ref),
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Search by name or phone...',
@@ -212,12 +231,6 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _searchCtrl.dispose();
-    super.dispose();
-  }
-
   void _showBanDialog(
     BuildContext context,
     WidgetRef ref,
@@ -239,6 +252,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: reasonCtrl,
+              autofocus: true,
               maxLines: 2,
               decoration: const InputDecoration(hintText: 'Reason (optional)'),
             ),

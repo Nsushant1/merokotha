@@ -134,7 +134,6 @@ class AdminAnalyticsScreen extends ConsumerWidget {
           );
         },
       ),
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 0),
     );
   }
 }

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/agent/presentation/widgets/agent_bottom_nav.dart';
 import 'package:merokotha/features/agent/providers/agent_providers.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
 import 'package:merokotha/features/owner/presentation/widgets/owner_widgets.dart';
@@ -24,7 +23,8 @@ class AgentListingsScreen extends ConsumerWidget {
     if (user?.isVerifiedAgent != true) {
       return Scaffold(
         backgroundColor: AppColors.backgroundSecondary,
-        appBar: const MkAppBar(title: 'My listings', showBack: false),
+        // Pushed from the agent home: AppBar back exits, no tab owns it.
+        appBar: const MkAppBar(title: 'My listings'),
         body: const Padding(
           padding: EdgeInsets.all(20),
           child: MkEmptyState(
@@ -34,8 +34,6 @@ class AgentListingsScreen extends ConsumerWidget {
                 'You can browse rooms for now. Your posted rooms will appear here after approval.',
           ),
         ),
-        // Listings live under the Home section (no dedicated tab).
-        bottomNavigationBar: const AgentBottomNav(currentIndex: 0),
       );
     }
 
@@ -43,10 +41,10 @@ class AgentListingsScreen extends ConsumerWidget {
       backgroundColor: AppColors.backgroundSecondary,
       appBar: MkAppBar(
         title: 'My listings',
-        showBack: false,
         actions: [
           IconButton(
             icon: const Icon(Icons.add_rounded, color: AppColors.primary),
+            tooltip: 'Post a room',
             onPressed: () => context.push(AppRoutes.agentUpload),
           ),
         ],
@@ -91,7 +89,6 @@ class AgentListingsScreen extends ConsumerWidget {
           );
         },
       ),
-      bottomNavigationBar: const AgentBottomNav(currentIndex: 0),
     );
   }
 

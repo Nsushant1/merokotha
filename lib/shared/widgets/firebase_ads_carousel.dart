@@ -134,6 +134,11 @@ class _AdCarouselState extends State<_AdCarousel> {
       if (!mounted || !_controller.hasClients) return;
       // Don't fight the user mid-swipe or an in-flight animation.
       if (_controller.position.isScrollingNotifier.value) return;
+      // Skip auto-scroll when reduced motion is requested.
+      final ctx = _controller.hasClients
+          ? _controller.position.context.storageContext
+          : null;
+      if (ctx != null && MediaQuery.disableAnimationsOf(ctx)) return;
       final next = (_index + 1) % widget.ads.length;
       _controller.animateToPage(
         next,
@@ -172,7 +177,7 @@ class _AdCarouselState extends State<_AdCarousel> {
                 decoration: BoxDecoration(
                   color: i == _index
                       ? AppColors.primary
-                      : Colors.grey.withValues(alpha: 0.4),
+                      : AppColors.inactive.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(AppSizes.radiusFull),
                 ),
               ),
@@ -202,6 +207,10 @@ class _AdCard extends StatelessWidget {
             children: [
               CachedNetworkImage(
                 imageUrl: ad.imageUrl,
+                cacheKey: 'ad-${ad.id}',
+                memCacheWidth: 800,
+                maxWidthDiskCache: 1200,
+                fadeInDuration: const Duration(milliseconds: 150),
                 fit: BoxFit.cover,
                 placeholder: (_, _) => Container(
                   color: AppColors.primaryLight,

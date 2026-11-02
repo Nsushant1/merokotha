@@ -67,7 +67,10 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
       }
 
       if (!userExists) {
-        context.push(AppRoutes.onboarding);
+        // `go` (not `push`): login must not stay underneath onboarding —
+        // system back from onboarding would otherwise land on the login
+        // screen while already authenticated.
+        context.go(AppRoutes.onboarding);
       } else {
         final user = await ref
             .read(userRepositoryProvider)
@@ -155,9 +158,7 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
   Future<void> _forgotPassword() async {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      setState(
-        () => _emailError = 'Enter your account email above first.',
-      );
+      setState(() => _emailError = 'Enter your account email above first.');
       return;
     }
     try {
@@ -269,6 +270,7 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
                           TextFormField(
                             controller: _emailCtrl,
                             keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
                             autocorrect: false,
                             decoration: const InputDecoration(
                               labelText: 'Email',
@@ -283,9 +285,15 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
                           TextFormField(
                             controller: _passwordCtrl,
                             obscureText: _obscure,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) {
+                              if (!_isEmailBusy) _submitEmail();
+                            },
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded),
+                              prefixIcon: const Icon(
+                                Icons.lock_outline_rounded,
+                              ),
                               border: const OutlineInputBorder(),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -336,8 +344,12 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
                       onPressed: _isEmailBusy ? null : _submitEmail,
                       isLoading: _isEmailBusy,
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    // Wrap instead of Row: identical two-button layout when
+                    // space allows, but wraps to a second line on narrow
+                    // screens / large text scales instead of overflowing.
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         TextButton(
                           onPressed: () => setState(() {

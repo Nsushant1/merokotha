@@ -19,7 +19,6 @@ class AdminListingsScreen extends ConsumerStatefulWidget {
 
 class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
   ListingStatus? _filterStatus;
-  VerificationStatus? _filterVerification;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +32,7 @@ class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
           // Status filter chips
           Container(
             color: AdminColors.primary,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -79,54 +78,6 @@ class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
               ),
             ),
           ),
-          // Verification filter chips
-          Container(
-            color: AdminColors.primary,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _FilterChip(
-                    label: 'Any review',
-                    isSelected: _filterVerification == null,
-                    onTap: () => setState(() => _filterVerification = null),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChip(
-                    label: 'Pending',
-                    isSelected:
-                        _filterVerification == VerificationStatus.pending,
-                    onTap: () => setState(
-                      () => _filterVerification = VerificationStatus.pending,
-                    ),
-                    color: AppColors.warning,
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChip(
-                    label: 'Verified',
-                    isSelected:
-                        _filterVerification == VerificationStatus.verified,
-                    onTap: () => setState(
-                      () => _filterVerification = VerificationStatus.verified,
-                    ),
-                    color: AppColors.success,
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChip(
-                    label: 'Rejected',
-                    isSelected:
-                        _filterVerification == VerificationStatus.rejected,
-                    onTap: () => setState(
-                      () => _filterVerification = VerificationStatus.rejected,
-                    ),
-                    color: AppColors.error,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
           // List
           Expanded(
             child: listingsAsync.when(
@@ -143,20 +94,14 @@ class _AdminListingsScreenState extends ConsumerState<AdminListingsScreen> {
               ),
               error: (e, _) => MkErrorWidget(message: e.toString()),
               data: (all) {
-                var listings = _filterStatus == null
+                final listings = _filterStatus == null
                     ? all
                     : all.where((l) => l.status == _filterStatus).toList();
-                if (_filterVerification != null) {
-                  listings = listings
-                      .where((l) => l.verificationStatus == _filterVerification)
-                      .toList();
-                }
 
                 if (listings.isEmpty) {
                   return MkEmptyState(
                     title: 'No listings found',
-                    subtitle: (_filterStatus != null ||
-                            _filterVerification != null)
+                    subtitle: (_filterStatus != null)
                         ? 'No listings match these filters'
                         : 'No listings on the platform yet',
                     icon: Icons.home_work_outlined,

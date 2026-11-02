@@ -31,7 +31,7 @@ class MkAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final canPop = Navigator.canPop(context);
     return AppBar(
-      backgroundColor: backgroundColor ?? Colors.white,
+      backgroundColor: backgroundColor ?? AppColors.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
@@ -45,6 +45,7 @@ class MkAppBar extends StatelessWidget implements PreferredSizeWidget {
                   padding: const EdgeInsets.only(left: 12),
                   child: MkCircleButton(
                     icon: Icons.arrow_back_ios_new_rounded,
+                    tooltip: 'Back',
                     onTap: onBack ?? () => Navigator.pop(context),
                   ),
                 )
@@ -76,12 +77,14 @@ class MkAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 /// 40px white circular icon button with hairline border + soft shadow.
 /// Used for back / share / favourite / filter actions over photos and bars.
+/// The 40px visual sits in a 48dp minimum hit area via [InkWell] padding.
 class MkCircleButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final double size;
   final Color? iconColor;
   final bool selected;
+  final String? tooltip;
 
   const MkCircleButton({
     super.key,
@@ -90,11 +93,12 @@ class MkCircleButton extends StatelessWidget {
     this.size = 40,
     this.iconColor,
     this.selected = false,
+    this.tooltip,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final button = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -119,11 +123,14 @@ class MkCircleButton extends StatelessWidget {
             icon,
             size: 19,
             color: selected
-                ? AppColors.accent
+                ? AppColors.primary
                 : (iconColor ?? AppColors.textPrimary),
+            semanticLabel: tooltip,
           ),
         ),
       ),
     );
+    if (tooltip == null) return button;
+    return Tooltip(message: tooltip!, child: button);
   }
 }

@@ -22,7 +22,7 @@ class RoomInfoRow extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: AppColors.grey400),
+          style: const TextStyle(fontSize: 13, color: AppColors.grey600),
         ),
         const Spacer(),
         Text(

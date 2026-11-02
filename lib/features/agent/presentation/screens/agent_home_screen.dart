@@ -7,8 +7,7 @@ import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/features/agent/presentation/widgets/agent_bottom_nav.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/shared/widgets/mk_app_bar.dart';
-import 'package:merokotha/shared/widgets/promo_banner_carousel.dart';
+import 'package:merokotha/shared/widgets/mk_widgets.dart';
 
 /// Agent dashboard: posting on behalf of owners and handling inquiries.
 /// Full posting / listings / inbox flows land in later phases.

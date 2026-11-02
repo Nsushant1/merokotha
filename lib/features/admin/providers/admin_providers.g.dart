@@ -444,7 +444,7 @@ final class AdminActionProvider
   }
 }
 
-String _$adminActionHash() => r'59a8099766c0f2b31249f9c17e64422671c1301c';
+String _$adminActionHash() => r'bc119dca07d05a1eeca0e2079902328340dd7e99';
 
 abstract class _$AdminAction extends $Notifier<AdminActionState> {
   AdminActionState build();

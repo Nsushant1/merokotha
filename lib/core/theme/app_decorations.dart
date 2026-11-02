@@ -60,14 +60,14 @@ class AppDecorations {
     border: Border.all(color: border ?? AppColors.border, width: 1),
   );
 
-  /// Selected pill — brand Red to match design reference
-  /// (All / House / 3+ active filter states).
+  /// Selected pill — solid brand blue for a calm, minimal feel.
+  /// Red is reserved for prices, For Sale badges and destructive actions.
   static BoxDecoration get pillSelected => BoxDecoration(
-    color: AppColors.accent,
+    color: AppColors.primary,
     borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-    border: Border.all(color: AppColors.accent, width: 1),
+    border: Border.all(color: AppColors.primary, width: 1),
     boxShadow: const [
-      BoxShadow(color: Color(0x33FF1F2D), blurRadius: 12, offset: Offset(0, 4)),
+      BoxShadow(color: Color(0x330757B8), blurRadius: 12, offset: Offset(0, 4)),
     ],
   );
 

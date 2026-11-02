@@ -9,4 +9,3 @@ export 'room_facilities_grid.dart';
 export 'room_owner_card.dart';
 export 'room_bottom_cta.dart';
 export 'room_static_map_preview.dart';
-export 'profile_stat_mini.dart';

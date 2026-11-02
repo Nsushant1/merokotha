@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:merokotha/core/router/app_routes.dart';
@@ -42,6 +44,10 @@ class NotificationCoordinator extends _$NotificationCoordinator {
   }
 
   Future<void> _onSignIn(String uid) async {
+    // The Settings push switch opts out for the session: no foreground
+    // handling and no token registration until it is turned back on.
+    if (!ref.read(pushNotificationsProvider)) return;
+
     final service = MessagingService.instance;
     await service.start();
 
@@ -66,6 +72,8 @@ class NotificationCoordinator extends _$NotificationCoordinator {
     String token, {
     String? previousToken,
   }) async {
+    // Token rotation must not undo an explicit opt-out.
+    if (!ref.read(pushNotificationsProvider)) return;
     try {
       await ref
           .read(userRepositoryProvider)
@@ -92,7 +100,7 @@ class NotificationCoordinator extends _$NotificationCoordinator {
 
     try {
       ref
-          .read(appRouterProvider)
+          .read(appRouterProvider(AppRoutes.home))
           .go(AppRoutes.chatThread.replaceAll(':chatId', payload.chatId));
     } catch (e) {
       developer.log('FCM deep link failed: $e', name: 'merokotha.push');
@@ -103,5 +111,62 @@ class NotificationCoordinator extends _$NotificationCoordinator {
   /// suppressed.
   void setActiveChat(String? chatId) {
     MessagingService.instance.activeChatId = chatId;
+  }
+}
+
+/// Master push-notification switch (Settings → Notifications).
+///
+/// Session-scoped, defaults to enabled: the coordinator registers the FCM
+/// token on every sign-in, so a fresh session always starts receiving.
+/// Disabling unregisters + deletes this device's token and stops foreground
+/// handling; the coordinator will not re-register (including on token
+/// rotation) until the user turns it back on.
+final pushNotificationsProvider =
+    NotifierProvider<PushNotificationsNotifier, bool>(
+      PushNotificationsNotifier.new,
+    );
+
+class PushNotificationsNotifier extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  Future<void> setEnabled(bool enabled) async {
+    if (state == enabled) return;
+    final uid = ref.read(authStateProvider).value?.uid;
+    final service = MessagingService.instance;
+    try {
+      if (enabled) {
+        await service.start();
+        final token = await service.deviceToken();
+        if (uid != null && token != null) {
+          await ref
+              .read(userRepositoryProvider)
+              .registerFcmToken(uid, token);
+        }
+      } else {
+        if (uid != null) {
+          final token = await service.deviceToken();
+          if (token != null) {
+            try {
+              await ref
+                  .read(userRepositoryProvider)
+                  .unregisterFcmToken(uid, token);
+            } catch (_) {
+              // Best-effort: the token delete below still stops delivery.
+            }
+          }
+          try {
+            await FirebaseMessaging.instance.deleteToken();
+          } catch (_) {
+            // Best-effort (e.g. no Play Services on this device).
+          }
+        }
+        service.stop();
+      }
+    } catch (_) {
+      // Best-effort: the switch still reflects the user's choice for
+      // this session, and the coordinator honors it on the next event.
+    }
+    state = enabled;
   }
 }

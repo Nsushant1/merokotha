@@ -11,10 +11,16 @@ FirebaseAuth firebaseAuth(Ref ref) => FirebaseAuth.instance;
 @riverpod
 FirebaseFirestore firebaseFirestore(Ref ref) {
   final firestore = FirebaseFirestore.instance;
-  firestore.settings = const Settings(
-    persistenceEnabled: true,
-    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-  );
+  // Settings may only be applied before the instance is used; the provider
+  // can rebuild, so never let a repeat assignment crash the app.
+  try {
+    firestore.settings = const Settings(
+      persistenceEnabled: true,
+      cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+    );
+  } catch (_) {
+    // Already configured — keep the existing instance.
+  }
   return firestore;
 }
 

@@ -39,29 +39,6 @@ class StatusBadge extends StatelessWidget {
     backgroundColor: AppColors.errorLight,
   );
 
-  factory StatusBadge.verified() => const StatusBadge(
-    label: 'Verified',
-    color: AppColors.success,
-    backgroundColor: AppColors.successLight,
-  );
-
-  factory StatusBadge.needsChanges() => const StatusBadge(
-    label: 'Needs changes',
-    color: AppColors.error,
-    backgroundColor: AppColors.errorLight,
-  );
-
-  factory StatusBadge.fromVerification(VerificationStatus status) {
-    switch (status) {
-      case VerificationStatus.verified:
-        return StatusBadge.verified();
-      case VerificationStatus.rejected:
-        return StatusBadge.needsChanges();
-      case VerificationStatus.pending:
-        return StatusBadge.pending();
-    }
-  }
-
   factory StatusBadge.pending() => const StatusBadge(
     label: 'Pending',
     color: AppColors.warning,
@@ -76,8 +53,8 @@ class StatusBadge extends StatelessWidget {
 
   factory StatusBadge.declined() => const StatusBadge(
     label: 'Declined',
-    color: AppColors.accentDark,
-    backgroundColor: AppColors.accentLight,
+    color: AppColors.error,
+    backgroundColor: AppColors.errorLight,
   );
 
   factory StatusBadge.fromListingStatus(ListingStatus status) {

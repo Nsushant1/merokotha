@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,12 +8,8 @@ import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/customer/data/listings_repository.dart';
 import 'package:merokotha/features/customer/data/saved_searches_repository.dart';
 import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
-import 'package:merokotha/shared/models/listing_model.dart'
-    show FurnishingType;
 import 'package:merokotha/shared/models/saved_search_model.dart';
 import 'package:merokotha/shared/widgets/mk_widgets.dart';
 
@@ -19,52 +17,38 @@ import 'package:merokotha/shared/widgets/mk_widgets.dart';
 class SavedSearchesScreen extends ConsumerWidget {
   const SavedSearchesScreen({super.key});
 
-  /// Converts a saved search back into a live [SearchFilter].
-  SearchFilter _toFilter(SavedSearchModel s) => SearchFilter(
-    query: s.query,
-    categoryL1Id: s.roomType,
-    furnishing: s.furnishing == null
-        ? null
-        : FurnishingType.values.firstWhere(
-            (e) => e.name == s.furnishing,
-            orElse: () => FurnishingType.unfurnished,
-          ),
-    minRent: s.minRent,
-    maxRent: s.maxRent,
-    facilities: s.facilities,
-    verifiedOnly: s.verifiedOnly,
-    sort: s.sort,
-    lat: s.lat,
-    lng: s.lng,
-    radiusKm: s.radiusKm,
-  );
-
   Future<void> _open(
     BuildContext context,
     WidgetRef ref,
     SavedSearchModel s,
   ) async {
-    final user = ref.read(authStateProvider).asData?.value;
-    // Apply the saved filter to the live search, then open results.
-    ref.read(searchFilterProvider.notifier).apply(_toFilter(s));
-    if (user != null) {
-      await ref
-          .read(savedSearchesRepositoryProvider)
-          .markSeen(user.uid, s.id);
-    }
+    // Apply the saved filter to the live search, then open results
+    // immediately — the seen-marker write must not block navigation.
+    ref.read(searchFilterProvider.notifier).apply(searchFilterFromSaved(s));
     if (context.mounted) context.push(AppRoutes.search);
+    final user = ref.read(authStateProvider).asData?.value;
+    if (user != null) {
+      unawaited(
+        ref.read(savedSearchesRepositoryProvider).markSeen(user.uid, s.id),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final savedAsync = ref.watch(mySavedSearchesProvider);
 
+    // Pushed from Profile: no tab bar (no tab owns this page), the
+    // AppBar back button handles exit.
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
       appBar: const MkAppBar(title: 'Saved searches'),
       body: savedAsync.when(
         loading: () => const MkLoading(),
-        error: (e, _) => MkErrorWidget(message: e.toString()),
+        error: (e, _) => MkErrorWidget(
+          message: e.toString(),
+          onRetry: () => ref.invalidate(mySavedSearchesProvider),
+        ),
         data: (searches) {
           if (searches.isEmpty) {
             return MkEmptyState(
@@ -94,12 +78,11 @@ class SavedSearchesScreen extends ConsumerWidget {
           );
         },
       ),
-      bottomNavigationBar: const HomeBottomNav(currentIndex: 4),
     );
   }
 }
 
-class _SavedSearchTile extends ConsumerStatefulWidget {
+class _SavedSearchTile extends ConsumerWidget {
   final SavedSearchModel search;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
@@ -110,62 +93,10 @@ class _SavedSearchTile extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<_SavedSearchTile> createState() => _SavedSearchTileState();
-}
-
-class _SavedSearchTileState extends ConsumerState<_SavedSearchTile> {
-  late Future<(int, int)> _counts;
-
-  @override
-  void initState() {
-    super.initState();
-    _counts = _loadCounts();
-  }
-
-  @override
-  void didUpdateWidget(covariant _SavedSearchTile oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.search.lastCheckedAt != widget.search.lastCheckedAt) {
-      _counts = _loadCounts();
-    }
-  }
-
-  SearchFilter _toFilter() {
-    final s = widget.search;
-    return SearchFilter(
-      query: s.query,
-      categoryL1Id: s.roomType,
-      furnishing: s.furnishing == null
-          ? null
-          : FurnishingType.values.firstWhere(
-              (e) => e.name == s.furnishing,
-              orElse: () => FurnishingType.unfurnished,
-            ),
-      minRent: s.minRent,
-      maxRent: s.maxRent,
-      facilities: s.facilities,
-      verifiedOnly: s.verifiedOnly,
-      sort: s.sort,
-      lat: s.lat,
-      lng: s.lng,
-      radiusKm: s.radiusKm,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final countsAsync = ref.watch(
+      savedSearchCountsProvider(savedSearchCountsKey(search)),
     );
-  }
-
-  Future<(int, int)> _loadCounts() async {
-    final results = await ref
-        .read(listingsRepositoryProvider)
-        .searchListings(_toFilter());
-    final since = widget.search.lastCheckedAt;
-    final fresh = since == null
-        ? results.length
-        : results.where((l) => l.createdAt.isAfter(since)).length;
-    return (results.length, fresh);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final search = widget.search;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -177,7 +108,7 @@ class _SavedSearchTileState extends ConsumerState<_SavedSearchTile> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: widget.onOpen,
+          onTap: onOpen,
           child: Padding(
             padding: const EdgeInsets.all(AppSizes.cardPadding),
             child: Row(
@@ -214,37 +145,56 @@ class _SavedSearchTileState extends ConsumerState<_SavedSearchTile> {
                         search.summary,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: AppColors.grey400,
+                          color: AppColors.grey600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
-                      FutureBuilder<(int, int)>(
-                        future: _counts,
-                        builder: (context, snap) {
-                          if (!snap.hasData) {
-                            return const Text(
-                              'Counting matches…',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.grey400,
-                              ),
-                            );
-                          }
-                          final counts = snap.data!;
-                          return Text(
-                            '${counts.$1} match${counts.$1 == 1 ? '' : 'es'}'
-                            '${counts.$2 > 0 ? ' · ${counts.$2} new' : ''}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: counts.$2 > 0
-                                  ? AppColors.accent
-                                  : AppColors.grey600,
+                      countsAsync.when(
+                        loading: () => const Text(
+                          'Counting matches…',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.grey600,
+                          ),
+                        ),
+                        error: (_, _) => InkWell(
+                          onTap: () => ref.invalidate(
+                            savedSearchCountsProvider(
+                              savedSearchCountsKey(search),
                             ),
-                          );
-                        },
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.refresh_rounded,
+                                size: 14,
+                                color: AppColors.error,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Could not count matches. Tap to retry.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.error,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        data: (counts) => Text(
+                          '${counts.$1} match${counts.$1 == 1 ? '' : 'es'}'
+                          '${counts.$2 > 0 ? ' · ${counts.$2} new' : ''}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: counts.$2 > 0
+                                ? AppColors.accent
+                                : AppColors.grey600,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -253,8 +203,32 @@ class _SavedSearchTileState extends ConsumerState<_SavedSearchTile> {
                   icon: const Icon(
                     Icons.delete_outline_rounded,
                     color: AppColors.error,
+                    semanticLabel: 'Delete saved search',
                   ),
-                  onPressed: widget.onDelete,
+                  tooltip: 'Delete saved search',
+                  onPressed: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Delete saved search?'),
+                        content: Text('“${search.name}” will be removed.'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text(
+                              'Delete',
+                              style: TextStyle(color: AppColors.error),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) onDelete();
+                  },
                 ),
               ],
             ),

@@ -4,9 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 
-/// Central Material 3 theme — Mero Kotha visual identity (design.jpeg).
-/// Conversion CTAs + active navigation + prices use brand Red #FF1F2D;
-/// structural surfaces, headers, and secondary actions use Blue #0757B8.
+/// Central Material 3 theme — Mero Kotha visual identity.
+/// Structural blue (#0757B8) drives navigation, primary actions, chips
+/// and selected states for a calm, minimal feel; brand red is reserved
+/// for prices, For Sale badges, favourites and destructive actions.
 /// Text/icons Dark #12315A on white / Light Background #F5F9FF.
 class AppTheme {
   AppTheme._();
@@ -181,7 +182,7 @@ class AppTheme {
 
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.grey100,
           disabledForegroundColor: AppColors.grey400,
@@ -237,7 +238,7 @@ class AppTheme {
       ),
 
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.accent,
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 4,
         shape: RoundedRectangleBorder(
@@ -281,7 +282,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppSizes.radiusMd),
           borderSide: const BorderSide(color: AppColors.grey100, width: 1.2),
         ),
-        hintStyle: GoogleFonts.dmSans(color: AppColors.grey400, fontSize: 15),
+        hintStyle: GoogleFonts.dmSans(color: AppColors.grey600, fontSize: 15),
         labelStyle: GoogleFonts.dmSans(color: AppColors.grey600, fontSize: 14),
         floatingLabelStyle: GoogleFonts.dmSans(
           color: AppColors.primary,
@@ -293,7 +294,7 @@ class AppTheme {
           fontSize: 12,
           height: 1.3,
         ),
-        helperStyle: GoogleFonts.dmSans(color: AppColors.grey400, fontSize: 12),
+        helperStyle: GoogleFonts.dmSans(color: AppColors.grey600, fontSize: 12),
       ),
 
       cardTheme: CardThemeData(
@@ -340,8 +341,8 @@ class AppTheme {
 
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.background,
-        selectedItemColor: AppColors.accent,
-        unselectedItemColor: Color(0xFF8AA0BE),
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.inactive,
         selectedLabelStyle: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -357,19 +358,19 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.background,
         elevation: 0,
-        indicatorColor: AppColors.accentLight,
+        indicatorColor: AppColors.primaryLight,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            color: selected ? AppColors.accent : const Color(0xFF8AA0BE),
+            color: selected ? AppColors.primary : AppColors.inactive,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? AppColors.accent : const Color(0xFF8AA0BE),
+            color: selected ? AppColors.primary : AppColors.inactive,
             size: 24,
           );
         }),
@@ -403,7 +404,7 @@ class AppTheme {
 
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.background,
-        selectedColor: AppColors.accentLight,
+        selectedColor: AppColors.primaryLight,
         disabledColor: AppColors.grey50,
         labelStyle: GoogleFonts.dmSans(
           fontSize: 13,
@@ -413,7 +414,7 @@ class AppTheme {
         secondaryLabelStyle: GoogleFonts.dmSans(
           fontSize: 13,
           fontWeight: FontWeight.w700,
-          color: AppColors.accentDark,
+          color: AppColors.primaryDark,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
@@ -423,8 +424,8 @@ class AppTheme {
       ),
 
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.accent,
-        unselectedLabelColor: Color(0xFF8AA0BE),
+        labelColor: AppColors.primary,
+        unselectedLabelColor: AppColors.inactive,
         labelStyle: GoogleFonts.dmSans(
           fontSize: 14,
           fontWeight: FontWeight.w700,
@@ -434,7 +435,7 @@ class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         indicator: const UnderlineTabIndicator(
-          borderSide: BorderSide(color: AppColors.accent, width: 3),
+          borderSide: BorderSide(color: AppColors.primary, width: 3),
           insets: EdgeInsets.symmetric(horizontal: 16),
         ),
         dividerColor: AppColors.border,
@@ -454,7 +455,7 @@ class AppTheme {
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? AppColors.accent
+              ? AppColors.primary
               : Colors.transparent,
         ),
         checkColor: const WidgetStatePropertyAll(Colors.white),
@@ -465,16 +466,16 @@ class AppTheme {
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? AppColors.accent
+              ? AppColors.primary
               : AppColors.grey400,
         ),
       ),
 
       sliderTheme: SliderThemeData(
-        activeTrackColor: AppColors.accent,
+        activeTrackColor: AppColors.primary,
         inactiveTrackColor: AppColors.grey200,
-        thumbColor: AppColors.accent,
-        overlayColor: AppColors.accent.withValues(alpha: 0.12),
+        thumbColor: AppColors.primary,
+        overlayColor: AppColors.primary.withValues(alpha: 0.12),
         valueIndicatorColor: AppColors.primaryDark,
         valueIndicatorTextStyle: GoogleFonts.dmSans(
           fontSize: 12,
@@ -528,8 +529,8 @@ class AppTheme {
 
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          selectedBackgroundColor: AppColors.accentLight,
-          selectedForegroundColor: AppColors.accentDark,
+          selectedBackgroundColor: AppColors.primaryLight,
+          selectedForegroundColor: AppColors.primaryDark,
           foregroundColor: AppColors.grey600,
           side: const BorderSide(color: AppColors.border, width: 1.2),
           shape: RoundedRectangleBorder(

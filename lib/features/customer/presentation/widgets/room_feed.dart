@@ -5,7 +5,6 @@ import 'package:merokotha/core/utils/responsive.dart';
 import 'package:merokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
 import 'package:merokotha/shared/models/listing_model.dart';
 import 'package:merokotha/shared/widgets/firebase_ads_carousel.dart';
-import 'package:merokotha/shared/widgets/promo_banner_carousel.dart';
 
 import 'listing_card.dart';
 
@@ -13,8 +12,9 @@ import 'listing_card.dart';
 
 /// One unit of the repeating room/ad pattern:
 ///
-/// - vertical chunk (3 list rows, or 4 grid cards) → ad → vertical chunk →
-///   horizontal grid (≤10) → vertical chunk → ad → repeat.
+/// - list mode: 3 rows → ad → repeat.
+/// - grid mode: 4 cards (two full 2-column rows) → ad → repeat.
+/// Everything scrolls vertically; there is no horizontal swipe row.
 sealed class RoomFeedBlock {
   const RoomFeedBlock();
 }
@@ -31,39 +31,32 @@ class AdBlock extends RoomFeedBlock {
   const AdBlock();
 }
 
-/// Horizontally scrollable grid of up to 10 rooms.
-class HorizontalGridBlock extends RoomFeedBlock {
-  final List<ListingModel> rooms;
-  const HorizontalGridBlock(this.rooms);
-}
-
-/// Splits [listings] into the repeating chunk / ad / chunk / h-grid(10) /
-/// chunk / ad pattern without dropping or duplicating rooms. Ads consume
-/// no rooms and are only emitted when more rooms remain (no trailing ad).
+/// Splits [listings] into the repeating chunk / ad pattern without
+/// dropping or duplicating rooms. Ads consume no rooms (they never take a
+/// slot from the listing sequence) and are only emitted when more rooms
+/// remain, so the feed never ends with a trailing ad.
 ///
-/// [verticalChunkSize] is 3 in list mode and 4 in grid mode (two full
-/// 2-column rows), so an ad always follows a complete visual row.
+/// [verticalChunkSize] is layout-driven, not a content limit:
+/// - 3 in list mode — one ad after every 3 room rows;
+/// - 4 in grid mode — one ad after every 4 cards, i.e. always after two
+///   complete 2-column rows, never mid-row.
+///
+/// Filtering, sorting and pagination all happen upstream on the plain
+/// room list; this function only re-slices that result, so ads can never
+/// shift, hide or duplicate a listing.
 List<RoomFeedBlock> buildRoomFeedBlocks(
   List<ListingModel> listings, {
   int verticalChunkSize = 3,
 }) {
   final blocks = <RoomFeedBlock>[];
+  final chunk = verticalChunkSize <= 0 ? 3 : verticalChunkSize;
   var i = 0;
-  var step = 0;
   while (i < listings.length) {
-    final phase = step % 6;
-    if (phase == 1 || phase == 5) {
-      blocks.add(const AdBlock());
-    } else if (phase == 3) {
-      final end = (i + 10).clamp(0, listings.length);
-      blocks.add(HorizontalGridBlock(listings.sublist(i, end)));
-      i = end;
-    } else {
-      final end = (i + verticalChunkSize).clamp(0, listings.length);
-      blocks.add(RoomChunkBlock(listings.sublist(i, end)));
-      i = end;
-    }
-    step++;
+    final end = (i + chunk).clamp(0, listings.length);
+    blocks.add(RoomChunkBlock(listings.sublist(i, end)));
+    i = end;
+    // Ad after every three content items — never trailing.
+    if (i < listings.length) blocks.add(const AdBlock());
   }
   return blocks;
 }
@@ -114,29 +107,23 @@ class RoomSectionHeader extends StatelessWidget {
           ),
         ),
         if (actionLabel != null && onAction != null) ...[
-          GestureDetector(
-            onTap: onAction,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  actionLabel!,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 15,
-                  color: AppColors.primary,
-                ),
-              ],
+          TextButton.icon(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.padded,
+            ),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+            label: Text(
+              actionLabel!,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 4),
         ],
         Semantics(
           label: isGrid ? 'Grid view active' : 'List view active',
@@ -174,18 +161,21 @@ class RoomFeedSlivers extends StatelessWidget {
 
   int _gridColumns(BuildContext context) {
     if (MkBreakpoints.isDesktop(context)) return 3;
-    if (MkBreakpoints.isTablet(context)) return 3;
+    if (MkBreakpoints.isTablet(context)) return 2;
     return 2;
   }
 
   @override
   Widget build(BuildContext context) {
-    // Grid mode fills two full 2-column rows (4 rooms) per chunk so ads
-    // always follow a complete row; list mode keeps 3 rows per chunk.
+    // List rows take an ad every 3 rooms; grid cards every 4 so an ad
+    // always follows two complete rows — both via the same shared
+    // splitter, so home, search and landing stay in sync.
     final blocks = buildRoomFeedBlocks(
       listings,
       verticalChunkSize: isGrid ? 4 : 3,
     );
+    // O(1) favourite lookups per card (was O(n) List.contains per card).
+    final favSet = favouriteIds.toSet();
     final slivers = <Widget>[];
 
     for (final block in blocks) {
@@ -211,8 +201,9 @@ class RoomFeedSlivers extends StatelessWidget {
                   delegate: SliverChildBuilderDelegate((ctx, i) {
                     final l = rooms[i];
                     return ListingCard(
+                      key: ValueKey('grid-${l.id}'),
                       listing: l,
-                      isFavourited: favouriteIds.contains(l.id),
+                      isFavourited: favSet.contains(l.id),
                       onFavourite: () => onFavourite(l),
                       onTap: () => onTap(l),
                     );
@@ -232,8 +223,9 @@ class RoomFeedSlivers extends StatelessWidget {
                   itemBuilder: (_, i) {
                     final l = rooms[i];
                     return ListingRow(
+                      key: ValueKey('row-${l.id}'),
                       listing: l,
-                      isFavourited: favouriteIds.contains(l.id),
+                      isFavourited: favSet.contains(l.id),
                       onFavourite: () => onFavourite(l),
                       onTap: () => onTap(l),
                     );
@@ -256,36 +248,6 @@ class RoomFeedSlivers extends StatelessWidget {
             ),
           );
           slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 16)));
-        case HorizontalGridBlock(:final rooms):
-          if (rooms.isEmpty) break;
-          slivers.add(
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 262,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.pagePadding,
-                  ),
-                  itemCount: rooms.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, i) {
-                    final l = rooms[i];
-                    return SizedBox(
-                      width: 220,
-                      child: ListingCard(
-                        listing: l,
-                        isFavourited: favouriteIds.contains(l.id),
-                        onFavourite: () => onFavourite(l),
-                        onTap: () => onTap(l),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          );
-          slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 12)));
       }
     }
 

@@ -16,30 +16,37 @@ class PriceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: 'Rs. ${_format(amount)}',
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-              color: AppColors.price,
-            ),
-          ),
-          if (showPerMonth)
-            TextSpan(
-              text: '/mo',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.grey600,
+    // One announcement ("Rs. 25,000 per month") instead of two
+    // fragments ("Rs. 25,000", "/mo").
+    return Semantics(
+      label: 'Rs. ${_format(amount)}${showPerMonth ? ' per month' : ''}',
+      child: ExcludeSemantics(
+        child: RichText(
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: 'Rs. ${_format(amount)}',
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                  color: AppColors.price,
+                ),
               ),
-            ),
-        ],
+              if (showPerMonth)
+                TextSpan(
+                  text: '/mo',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.grey600,
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

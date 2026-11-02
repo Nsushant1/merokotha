@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -13,7 +15,8 @@ import 'package:merokotha/features/customer/data/saved_searches_repository.dart'
 import 'package:merokotha/features/customer/presentation/widgets/customer_widgets.dart';
 import 'package:merokotha/features/customer/providers/customers_providers.dart';
 import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
-import 'package:merokotha/shared/models/listing_model.dart' show FurnishingType;
+import 'package:merokotha/shared/models/listing_model.dart'
+    show FurnishingType, ListingModel, ListingPurpose;
 import 'package:merokotha/shared/models/saved_search_model.dart'
     show ListingSort, SavedSearchModel;
 import 'package:merokotha/shared/widgets/mk_widgets.dart';
@@ -29,11 +32,21 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _searchCtrl = TextEditingController();
   bool _showFilters = false;
+  Timer? _queryDebounce;
 
   @override
   void dispose() {
+    _queryDebounce?.cancel();
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  void _onQueryChanged(String v, SearchFilterNotifier notifier) {
+    // Debounced: each keystroke used to fire a Firestore query immediately.
+    _queryDebounce?.cancel();
+    _queryDebounce = Timer(const Duration(milliseconds: 400), () {
+      notifier.setQuery(v);
+    });
   }
 
   @override
@@ -54,22 +67,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         toolbarHeight: 64,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
-          child: GestureDetector(
+          child: MkCircleButton(
+            icon: Icons.arrow_back_ios_new_rounded,
+            tooltip: 'Back',
             onTap: () => context.pop(),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 18,
-                color: AppColors.textPrimary,
-              ),
-            ),
           ),
         ),
         title: Padding(
@@ -77,20 +78,43 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           child: TextField(
             controller: _searchCtrl,
             autofocus: true,
+            textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: tr(ref, 'home_search_hint'),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
               filled: false,
-              hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF8AA0BE)),
+              hintStyle: const TextStyle(
+                fontSize: 14,
+                color: AppColors.grey600,
+              ),
+              suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _searchCtrl,
+                // Scoped rebuild: typing must not rebuild the whole results
+                // screen just to toggle the clear button.
+                builder: (_, value, _) => value.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : IconButton(
+                        icon: const Icon(
+                          Icons.clear_rounded,
+                          size: 20,
+                          color: AppColors.grey600,
+                        ),
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          notifier.setQuery('');
+                        },
+                      ),
+              ),
             ),
             style: const TextStyle(
               fontSize: 15,
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w500,
             ),
-            onChanged: (v) => notifier.setQuery(v),
+            onChanged: (v) => _onQueryChanged(v, notifier),
           ),
         ),
         actions: [
@@ -106,12 +130,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     height: 42,
                     decoration: BoxDecoration(
                       color: _showFilters || filter.hasActiveFilters
-                          ? AppColors.accent
+                          ? AppColors.primary
                           : Colors.white,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: _showFilters || filter.hasActiveFilters
-                            ? AppColors.accent
+                            ? AppColors.primary
                             : AppColors.border,
                       ),
                       boxShadow: const [
@@ -139,7 +163,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: AppColors.accent,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 2),
                       ),
@@ -174,7 +198,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Expanded(
             child: resultsAsync.when(
               loading: () => const _SearchResultsSkeleton(),
-              error: (e, _) => MkErrorWidget(message: e.toString()),
+              error: (e, _) => MkErrorWidget(
+                message: e.toString(),
+                onRetry: () => ref.invalidate(searchResultsProvider),
+              ),
               data: (listings) {
                 final validListings = listings
                     .where((l) => l.id.isNotEmpty)
@@ -324,108 +351,125 @@ class _FilterPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Scroll-contained so the full panel (type → nearby + CTA) never
+    // overflows on short screens: capped at ~62% of the viewport height,
+    // sizing to content when shorter.
+    final maxPanelHeight = MediaQuery.sizeOf(context).height * 0.62;
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header — bold title + red Reset (design.jpeg Filters).
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxPanelHeight),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                tr(ref, 'common_filters'),
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                  color: AppColors.textPrimary,
-                ),
+              // Header — bold title + red Reset (design.jpeg Filters).
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    tr(ref, 'common_filters'),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: notifier.reset,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      minimumSize: const Size(48, 32),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    child: Text(tr(ref, 'common_reset')),
+                  ),
+                ],
               ),
-              TextButton(
-                onPressed: notifier.reset,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.accent,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  minimumSize: const Size(48, 32),
-                  textStyle: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                child: Text(tr(ref, 'common_reset')),
+              const SizedBox(height: 12),
+              _FilterLabel(tr(ref, 'search_property_type')),
+              const SizedBox(height: 10),
+              _PropertyTypeChips(
+                selected: filter.categoryL1Id,
+                onChanged: (id) => notifier.setCategory(categoryL1Id: id),
+              ),
+              const SizedBox(height: 20),
+              _FilterLabel('Listing purpose'),
+              const SizedBox(height: 10),
+              _PurposeChips(
+                selected: filter.purpose,
+                onChanged: notifier.setPurpose,
+              ),
+              const SizedBox(height: 20),
+              _FilterLabel(tr(ref, 'search_price_range')),
+              const SizedBox(height: 4),
+              PriceRangeSlider(
+                minValue: filter.minRent,
+                maxValue: filter.maxRent,
+                onChanged: (min, max) {
+                  notifier.setMinRent(min);
+                  notifier.setMaxRent(max);
+                },
+              ),
+
+              const SizedBox(height: 16),
+
+              _FilterLabel(tr(ref, 'search_furnishing')),
+              const SizedBox(height: 10),
+              _FurnishingChips(
+                selected: filter.furnishing,
+                onChanged: notifier.setFurnishing,
+              ),
+
+              const SizedBox(height: 16),
+
+              _FilterLabel(tr(ref, 'search_features')),
+              const SizedBox(height: 10),
+              FacilityFilterRow(
+                selected: filter.facilities,
+                onChanged: notifier.setFacilities,
+              ),
+
+              const SizedBox(height: 16),
+
+              _VerifiedOnlyRow(
+                value: filter.verifiedOnly,
+                onChanged: notifier.setVerifiedOnly,
+              ),
+
+              const SizedBox(height: 16),
+
+              _FilterLabel(tr(ref, 'search_sort')),
+              const SizedBox(height: 10),
+              _SortDropdown(sort: filter.sort, onChanged: notifier.setSort),
+
+              const SizedBox(height: 16),
+
+              _FilterLabel(tr(ref, 'search_nearby')),
+              const SizedBox(height: 10),
+              _NearbyRow(filter: filter, notifier: notifier),
+
+              const SizedBox(height: 20),
+
+              // Sticky CTA — solid red (design Filters).
+              MkButton(
+                label: tr(ref, 'common_apply'),
+                onPressed: onClose,
+                height: 52,
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          _FilterLabel(tr(ref, 'search_property_type')),
-          const SizedBox(height: 10),
-          _PropertyTypeChips(
-            selected: filter.categoryL1Id,
-            onChanged: (id) => notifier.setCategory(categoryL1Id: id),
-          ),
-          const SizedBox(height: 20),
-          _FilterLabel(tr(ref, 'search_price_range')),
-          const SizedBox(height: 4),
-          PriceRangeSlider(
-            minValue: filter.minRent,
-            maxValue: filter.maxRent,
-            onChanged: (min, max) {
-              notifier.setMinRent(min);
-              notifier.setMaxRent(max);
-            },
-          ),
-
-          const SizedBox(height: 16),
-
-          _FilterLabel(tr(ref, 'search_furnishing')),
-          const SizedBox(height: 10),
-          _FurnishingChips(
-            selected: filter.furnishing,
-            onChanged: notifier.setFurnishing,
-          ),
-
-          const SizedBox(height: 16),
-
-          _FilterLabel(tr(ref, 'search_features')),
-          const SizedBox(height: 10),
-          FacilityFilterRow(
-            selected: filter.facilities,
-            onChanged: notifier.setFacilities,
-          ),
-
-          const SizedBox(height: 16),
-
-          _VerifiedOnlyRow(
-            value: filter.verifiedOnly,
-            onChanged: notifier.setVerifiedOnly,
-          ),
-
-          const SizedBox(height: 16),
-
-          _FilterLabel(tr(ref, 'search_sort')),
-          const SizedBox(height: 10),
-          _SortDropdown(sort: filter.sort, onChanged: notifier.setSort),
-
-          const SizedBox(height: 16),
-
-          _FilterLabel(tr(ref, 'search_nearby')),
-          const SizedBox(height: 10),
-          _NearbyRow(filter: filter, notifier: notifier),
-
-          const SizedBox(height: 20),
-
-          // Sticky CTA — solid red (design Filters).
-          MkButton(
-            label: tr(ref, 'common_apply'),
-            onPressed: onClose,
-            height: 52,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -487,6 +531,42 @@ class _PropertyTypeChips extends StatelessWidget {
   }
 }
 
+class _PurposeChips extends StatelessWidget {
+  final ListingPurpose? selected;
+  final ValueChanged<ListingPurpose?> onChanged;
+
+  const _PurposeChips({required this.selected, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _TypeChip(
+          label: 'All',
+          selected: selected == null,
+          onTap: () => onChanged(null),
+        ),
+        _TypeChip(
+          label: 'For Rent',
+          selected: selected == ListingPurpose.rent,
+          onTap: () => onChanged(
+            selected == ListingPurpose.rent ? null : ListingPurpose.rent,
+          ),
+        ),
+        _TypeChip(
+          label: 'For Sale',
+          selected: selected == ListingPurpose.sale,
+          onTap: () => onChanged(
+            selected == ListingPurpose.sale ? null : ListingPurpose.sale,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _TypeChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -506,15 +586,15 @@ class _TypeChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? AppColors.accent : Colors.white,
+          color: selected ? AppColors.primary : Colors.white,
           borderRadius: BorderRadius.circular(AppSizes.radiusFull),
           border: Border.all(
-            color: selected ? AppColors.accent : AppColors.border,
+            color: selected ? AppColors.primary : AppColors.border,
           ),
           boxShadow: selected
               ? const [
                   BoxShadow(
-                    color: Color(0x33FF1F2D),
+                    color: Color(0x330757B8),
                     blurRadius: 10,
                     offset: Offset(0, 4),
                   ),
@@ -534,7 +614,8 @@ class _TypeChip extends StatelessWidget {
   }
 }
 
-class _ActiveFiltersBar extends StatelessWidget {  final SearchFilter filter;
+class _ActiveFiltersBar extends StatelessWidget {
+  final SearchFilter filter;
   final VoidCallback onClear;
   const _ActiveFiltersBar({required this.filter, required this.onClear});
 
@@ -544,7 +625,7 @@ class _ActiveFiltersBar extends StatelessWidget {  final SearchFilter filter;
       color: AppColors.customerLight,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSizes.pagePadding,
-        vertical: 8,
+        vertical: 4,
       ),
       child: Row(
         children: [
@@ -564,13 +645,19 @@ class _ActiveFiltersBar extends StatelessWidget {  final SearchFilter filter;
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          GestureDetector(
-            onTap: onClear,
-            child: const Icon(
-              Icons.close_rounded,
-              size: 16,
-              color: AppColors.customerPrimary,
+          TextButton(
+            onPressed: onClear,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              foregroundColor: AppColors.customerPrimary,
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
+            child: const Text('Clear'),
           ),
         ],
       ),
@@ -579,7 +666,12 @@ class _ActiveFiltersBar extends StatelessWidget {  final SearchFilter filter;
 
   String _summary(SearchFilter f) {
     final parts = <String>[];
-    if (f.categoryL1Id != null) parts.add('Type: ${f.categoryL1Id}');
+    if (f.categoryL1Id != null) {
+      parts.add(ListingModel.roomTypeLabelFor(f.categoryL1Id));
+    }
+    if (f.purpose != null) {
+      parts.add(f.purpose == ListingPurpose.sale ? 'For Sale' : 'For Rent');
+    }
     if (f.minRent != null || f.maxRent != null) {
       final min = f.minRent != null
           ? 'NPR ${f.minRent!.toStringAsFixed(0)}'
@@ -589,10 +681,14 @@ class _ActiveFiltersBar extends StatelessWidget {  final SearchFilter filter;
           : 'any';
       parts.add('$min – $max');
     }
-    if (f.facilities.isNotEmpty) parts.add('${f.facilities.length} facilities');
+    if (f.facilities.isNotEmpty) {
+      parts.add('${f.facilities.length} facilities');
+    }
     if (f.furnishing != null) parts.add(f.furnishing!.name);
     if (f.verifiedOnly) parts.add('Verified only');
-    if (f.radiusKm != null) parts.add('within ${f.radiusKm!.toStringAsFixed(0)} km');
+    if (f.radiusKm != null) {
+      parts.add('within ${f.radiusKm!.toStringAsFixed(0)} km');
+    }
     return parts.join(' · ');
   }
 }
@@ -637,11 +733,7 @@ class _VerifiedOnlyRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
-        const Icon(
-          Icons.verified_outlined,
-          size: 20,
-          color: AppColors.success,
-        ),
+        const Icon(Icons.verified_outlined, size: 20, color: AppColors.success),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -862,6 +954,7 @@ class _SaveSearchButtonState extends ConsumerState<_SaveSearchButton> {
               name: name,
               query: f.query,
               roomType: f.categoryL1Id,
+              purpose: f.purpose,
               furnishing: f.furnishing?.name,
               minRent: f.minRent,
               maxRent: f.maxRent,

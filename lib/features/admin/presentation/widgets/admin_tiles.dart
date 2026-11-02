@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
@@ -178,12 +179,17 @@ class AdminListingTile extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppSizes.radiusMd),
                   child: listing.photoUrls.isNotEmpty
-                      ? Image.network(
-                          listing.photoUrls.first,
+                      ? CachedNetworkImage(
+                          imageUrl: listing.photoUrls.first,
+                          cacheKey: 'admin-listing-${listing.id}',
+                          memCacheWidth: 200,
+                          maxWidthDiskCache: 400,
+                          fadeInDuration: const Duration(milliseconds: 150),
                           width: 60,
                           height: 60,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _placeholder,
+                          placeholder: (_, _) => _placeholder,
+                          errorWidget: (_, _, _) => _placeholder,
                         )
                       : _placeholder,
                 ),
@@ -204,19 +210,17 @@ class AdminListingTile extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 6),
+                      const SizedBox(height: 6),
                       Row(
                         children: [
                           PriceBadge(
-                            amount: listing.rentPerMonth,
+                            amount: listing.displayPrice,
+                            showPerMonth: listing.isForRent,
                             fontSize: 12,
                           ),
                           const SizedBox(width: 8),
                           _statusBadge(listing.status),
                         ],
-                      ),
-                      const SizedBox(height: 6),
-                      StatusBadge.fromVerification(
-                        listing.verificationStatus,
                       ),
                     ],
                   ),
@@ -303,7 +307,7 @@ class _RoleBadge extends StatelessWidget {
         break;
       case UserRole.superAdmin:
         bg = AdminColors.accentLight;
-        fg = const Color(0xFFB5790E);
+        fg = AppColors.warning;
         label = 'Admin';
         break;
     }
@@ -346,15 +350,20 @@ class _SmallAction extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.1,
-              color: color,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Center(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.1,
+                  color: color,
+                ),
+              ),
             ),
           ),
         ),

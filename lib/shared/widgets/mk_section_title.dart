@@ -46,26 +46,17 @@ class MkSectionTitle extends StatelessWidget {
     );
 
     final action = (actionLabel != null && onAction != null)
-        ? GestureDetector(
-            onTap: onAction,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  actionLabel!,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 15,
-                  color: AppColors.primary,
-                ),
-              ],
+        ? TextButton.icon(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.padded,
+            ),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+            label: Text(
+              actionLabel!,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
           )
         : null;
@@ -86,7 +77,7 @@ class MkSectionTitle extends StatelessWidget {
           width: 4,
           height: 22,
           decoration: BoxDecoration(
-            color: accentColor ?? AppColors.accent,
+            color: accentColor ?? AppColors.primary,
             borderRadius: BorderRadius.circular(AppSizes.radiusFull),
           ),
         ),

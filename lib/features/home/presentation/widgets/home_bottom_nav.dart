@@ -23,7 +23,7 @@ class HomeBottomNav extends ConsumerWidget {
 
     return MkBottomNav(
       currentIndex: currentIndex,
-      accentColor: AppColors.accent,
+      accentColor: AppColors.primary,
       items: [
         MkBottomNavItem(
           icon: Icons.home_outlined,

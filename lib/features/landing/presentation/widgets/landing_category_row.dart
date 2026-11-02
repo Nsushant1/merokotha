@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:merokotha/core/constants/listing_options.dart';
 import 'package:merokotha/shared/widgets/mk_chip.dart';
-
-const _landingRoomTypeOptions = [
-  ('room', 'Room'),
-  ('flat', 'Flat'),
-  ('apartment', 'Apartment'),
-  ('house', 'House'),
-  ('office', 'Office'),
-  ('shop', 'Shop'),
-  ('land', 'Land'),
-  ('other', 'Other'),
-];
 
 /// Horizontal category filter — unified [MkChip] pill system.
 /// API unchanged: [selected] + [onSelect] behave exactly as before.
@@ -33,7 +23,7 @@ class LandingCategoryRow extends StatelessWidget {
           selected: selected == null,
           onTap: () => onSelect(null),
         ),
-        for (final c in _landingRoomTypeOptions)
+        for (final c in kRoomTypeOptions)
           MkChip(
             label: c.$2,
             selected: selected == c.$1,

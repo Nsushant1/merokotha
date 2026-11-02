@@ -25,6 +25,13 @@ class OwnerMapScreen extends ConsumerStatefulWidget {
 class _OwnerMapScreenState extends ConsumerState<OwnerMapScreen> {
   final _mapController = MapController();
   ListingModel? _selectedListing;
+  bool _didFitCamera = false;
+
+  /// Marker cache: same rationale as the customer map — skip rebuilding
+  /// every marker when neither the data nor the selection changed.
+  List<ListingModel>? _markerSource;
+  String? _markerSelectedId;
+  List<Marker>? _markerCache;
 
   static const _kathmandu = LatLng(27.7172, 85.3240);
 
@@ -35,7 +42,15 @@ class _OwnerMapScreenState extends ConsumerState<OwnerMapScreen> {
   }
 
   List<Marker> _buildMarkers(List<ListingModel> listings) {
-    return listings.where((l) => l.geoPoint != null).map((l) {
+    final selectedId = _selectedListing?.id;
+    if (_markerCache != null &&
+        identical(_markerSource, listings) &&
+        _markerSelectedId == selectedId) {
+      return _markerCache!;
+    }
+    _markerSource = listings;
+    _markerSelectedId = selectedId;
+    return _markerCache = listings.where((l) => l.geoPoint != null).map((l) {
       final isSelected = _selectedListing?.id == l.id;
       return Marker(
         point: LatLng(l.geoPoint!.latitude, l.geoPoint!.longitude),
@@ -119,11 +134,19 @@ class _OwnerMapScreenState extends ConsumerState<OwnerMapScreen> {
           // ── Map ──
           listingsAsync.when(
             loading: () => const MkLoading(),
-            error: (e, _) => MkErrorWidget(message: e.toString()),
+            error: (e, _) => MkErrorWidget(
+              message: e.toString(),
+              onRetry: () => ref.invalidate(ownerListingsProvider),
+            ),
             data: (listings) {
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _fitAllMarkers(listings),
-              );
+              // Fit once on first data: refitting on every stream event
+              // would yank the camera away while the user is interacting.
+              if (!_didFitCamera) {
+                _didFitCamera = true;
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _fitAllMarkers(listings),
+                );
+              }
 
               return FlutterMap(
                 mapController: _mapController,
@@ -156,6 +179,7 @@ class _OwnerMapScreenState extends ConsumerState<OwnerMapScreen> {
               children: [
                 MkMapButton(
                   icon: Icons.arrow_back_ios_new_rounded,
+                  tooltip: 'Back',
                   onTap: () => context.pop(),
                 ),
                 const SizedBox(width: 10),
@@ -193,6 +217,7 @@ class _OwnerMapScreenState extends ConsumerState<OwnerMapScreen> {
                 const SizedBox(width: 10),
                 MkMapButton(
                   icon: Icons.add_location_alt_outlined,
+                  tooltip: 'Post a room',
                   onTap: () => context.push(AppRoutes.uploadListing),
                 ),
               ],
@@ -296,7 +321,7 @@ class _OwnerMapScreenState extends ConsumerState<OwnerMapScreen> {
                       const SizedBox(height: 16),
                       MkButton(
                         label: 'Add listing',
-                        onPressed: () => context.go(AppRoutes.uploadListing),
+                        onPressed: () => context.push(AppRoutes.uploadListing),
                         height: 44,
                       ),
                     ],
@@ -315,79 +340,139 @@ class _OwnerMapScreenState extends ConsumerState<OwnerMapScreen> {
               bottom: 90,
               left: 12,
               right: 12,
-              child: GestureDetector(
-                onTap: () => context.push(
-                  AppRoutes.roomDetail.replaceAll(':id', _selectedListing!.id),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(AppSizes.md),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-                    boxShadow: AppSizes.shadowRaised,
-                  ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-                        child: _selectedListing!.photoUrls.isNotEmpty
-                            ? CachedNetworkImage(
-                                imageUrl: _selectedListing!.photoUrls.first,
-                                width: 64,
-                                height: 64,
-                                fit: BoxFit.cover,
-                                placeholder: (_, _) => Container(
-                                  width: 64,
-                                  height: 64,
-                                  color: AppColors.backgroundSecondary,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Semantics(
+                    button: true,
+                    label: 'Open ${_selectedListing!.title}',
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+                        onTap: () => context.push(
+                          AppRoutes.roomDetail.replaceAll(
+                            ':id',
+                            _selectedListing!.id,
+                          ),
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSizes.md),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusLg,
+                            ),
+                            boxShadow: AppSizes.shadowRaised,
+                          ),
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.radiusMd,
                                 ),
-                                errorWidget: (_, _, _) => Container(
-                                  width: 64,
-                                  height: 64,
-                                  color: AppColors.backgroundSecondary,
-                                  child: const Icon(
-                                    Icons.image_outlined,
-                                    color: AppColors.grey200,
-                                  ),
-                                ),
-                              )
-                            : Container(
-                                width: 64,
-                                height: 64,
-                                color: AppColors.backgroundSecondary,
-                                child: const Icon(
-                                  Icons.image_outlined,
-                                  color: AppColors.grey200,
+                                child: _selectedListing!.photoUrls.isNotEmpty
+                                    ? CachedNetworkImage(
+                                        imageUrl:
+                                            _selectedListing!.photoUrls.first,
+                                        cacheKey:
+                                            'owner-map-${_selectedListing!.id}',
+                                        memCacheWidth: 200,
+                                        maxWidthDiskCache: 400,
+                                        width: 64,
+                                        height: 64,
+                                        fit: BoxFit.cover,
+                                        placeholder: (_, _) => Container(
+                                          width: 64,
+                                          height: 64,
+                                          color: AppColors.backgroundSecondary,
+                                        ),
+                                        errorWidget: (_, _, _) => Container(
+                                          width: 64,
+                                          height: 64,
+                                          color: AppColors.backgroundSecondary,
+                                          child: const Icon(
+                                            Icons.image_outlined,
+                                            color: AppColors.grey200,
+                                          ),
+                                        ),
+                                      )
+                                    : Container(
+                                        width: 64,
+                                        height: 64,
+                                        color: AppColors.backgroundSecondary,
+                                        child: const Icon(
+                                          Icons.image_outlined,
+                                          color: AppColors.grey200,
+                                        ),
+                                      ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _selectedListing!.title,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.grey900,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    PriceBadge(
+                                      amount: _selectedListing!.displayPrice,
+                                      showPerMonth:
+                                          _selectedListing!.isForRent,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    StatusBadge.fromListingStatus(
+                                      _selectedListing!.status,
+                                    ),
+                                  ],
                                 ),
                               ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _selectedListing!.title,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.grey900,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 4),
-                            PriceBadge(amount: _selectedListing!.rentPerMonth),
-                            const SizedBox(height: 4),
-                            StatusBadge.fromListingStatus(
-                              _selectedListing!.status,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  Positioned(
+                    top: -12,
+                    right: -6,
+                    child: Semantics(
+                      button: true,
+                      label: 'Dismiss selected listing',
+                      child: Tooltip(
+                        message: 'Dismiss',
+                        child: Material(
+                          color: Colors.white,
+                          shape: const CircleBorder(),
+                          elevation: 2,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () =>
+                                setState(() => _selectedListing = null),
+                            child: const SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: AppColors.grey600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
         ],

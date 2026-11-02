@@ -7,7 +7,6 @@ import 'package:merokotha/core/i18n/localization.dart';
 import 'package:merokotha/features/analytics/data/analytics_repository.dart';
 import 'package:merokotha/features/analytics/presentation/analytics_widgets.dart';
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 import 'package:merokotha/features/owner/data/inquiry_repository.dart';
 import 'package:merokotha/shared/models/analytics_model.dart';
 import 'package:merokotha/shared/models/inquiry_model.dart';
@@ -114,8 +113,7 @@ class OwnerAnalyticsScreen extends ConsumerWidget {
                       icon: Icons.insights_outlined,
                     )
                   else
-                    for (final s in top.take(10))
-                      _PerformanceRow(stats: s),
+                    for (final s in top.take(10)) _PerformanceRow(stats: s),
                   const SizedBox(height: 40),
                 ],
               ),
@@ -123,7 +121,6 @@ class OwnerAnalyticsScreen extends ConsumerWidget {
           );
         },
       ),
-      bottomNavigationBar: const HomeBottomNav(currentIndex: 4),
     );
   }
 }
@@ -211,7 +208,7 @@ class _PerformanceRow extends StatelessWidget {
                   stats.listingId,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: AppColors.grey400,
+                    color: AppColors.grey600,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

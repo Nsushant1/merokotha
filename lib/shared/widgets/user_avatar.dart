@@ -27,35 +27,44 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x141A1A18),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: CircleAvatar(
-        radius: size / 2,
-        backgroundColor: backgroundColor ?? AppColors.primaryLight,
-        child: photoUrl != null && photoUrl!.isNotEmpty
-            ? ClipOval(
-                child: CachedNetworkImage(
-                  imageUrl: photoUrl!,
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                  placeholder: (_, _) => _initialsWidget,
-                  errorWidget: (_, _, _) => _initialsWidget,
-                ),
-              )
-            : _initialsWidget,
+    final cacheSize = (size * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(48, 256);
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x141A1A18),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: CircleAvatar(
+          radius: size / 2,
+          backgroundColor: backgroundColor ?? AppColors.primaryLight,
+          child: photoUrl != null && photoUrl!.isNotEmpty
+              ? ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: photoUrl!,
+                    cacheKey: 'avatar-$photoUrl',
+                    memCacheWidth: cacheSize,
+                    maxWidthDiskCache: 256,
+                    fadeInDuration: const Duration(milliseconds: 150),
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => _initialsWidget,
+                    errorWidget: (_, _, _) => _initialsWidget,
+                  ),
+                )
+              : _initialsWidget,
+        ),
       ),
     );
   }

@@ -32,10 +32,7 @@ class ListingPhotoManager extends StatelessWidget {
     try {
       final picked = await ImagePicker().pickMultiImage(imageQuality: 75);
       if (picked.isEmpty) return;
-      onNewChanged([
-        ...newImages,
-        ...picked.map((f) => File(f.path)),
-      ]);
+      onNewChanged([...newImages, ...picked.map((f) => File(f.path))]);
     } catch (_) {
       ScaffoldMessenger.of(
         context,
@@ -69,8 +66,10 @@ class ListingPhotoManager extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              total == 0 ? 'No photos yet' : '$total photo${total == 1 ? '' : 's'} · first is cover',
-              style: const TextStyle(fontSize: 12, color: AppColors.grey400),
+              total == 0
+                  ? 'No photos yet'
+                  : '$total photo${total == 1 ? '' : 's'} · first is cover',
+              style: const TextStyle(fontSize: 12, color: AppColors.grey600),
             ),
             const Spacer(),
             TextButton.icon(
@@ -147,9 +146,7 @@ class ListingPhotoManager extends StatelessWidget {
                   image: CachedNetworkImage(
                     imageUrl: existingUrls[i],
                     fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(
-                      color: AppColors.grey100,
-                    ),
+                    placeholder: (_, _) => Container(color: AppColors.grey100),
                     errorWidget: (_, _, _) => Container(
                       color: AppColors.grey100,
                       child: const Icon(
@@ -173,9 +170,8 @@ class ListingPhotoManager extends StatelessWidget {
                 image: Image.file(newImages[ni], fit: BoxFit.cover),
                 isCover: i == 0,
                 isNew: true,
-                onRemove: () => onNewChanged(
-                  List<File>.from(newImages)..removeAt(ni),
-                ),
+                onRemove: () =>
+                    onNewChanged(List<File>.from(newImages)..removeAt(ni)),
               );
             },
           ),
@@ -262,7 +258,11 @@ class _PhotoTile extends StatelessWidget {
                 color: Colors.black54,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+              child: const Icon(
+                Icons.close_rounded,
+                size: 14,
+                color: Colors.white,
+              ),
             ),
           ),
         ),

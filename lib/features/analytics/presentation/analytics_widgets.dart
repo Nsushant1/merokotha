@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
+import 'package:merokotha/core/theme/app_decorations.dart';
 import 'package:merokotha/shared/models/analytics_model.dart';
 
 /// Small stat tile for analytics dashboards.
@@ -22,12 +23,7 @@ class AnalyticsStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSizes.md),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppSizes.shadowCard,
-      ),
+      decoration: AppDecorations.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -52,7 +48,7 @@ class AnalyticsStatCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.grey400),
+            style: const TextStyle(fontSize: 12, color: AppColors.grey600),
           ),
         ],
       ),
@@ -68,6 +64,16 @@ class TrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (points.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(AppSizes.md),
+        decoration: AppDecorations.card,
+        child: const Text(
+          'No activity yet — views and inquiries will appear here.',
+          style: TextStyle(fontSize: 13, color: AppColors.grey600),
+        ),
+      );
+    }
     var max = 1;
     for (final p in points) {
       if (p.views > max) max = p.views;
@@ -75,12 +81,7 @@ class TrendChart extends StatelessWidget {
     }
     return Container(
       padding: const EdgeInsets.all(AppSizes.md),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppSizes.shadowCard,
-      ),
+      decoration: AppDecorations.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -123,13 +124,13 @@ class TrendChart extends StatelessWidget {
                   _label(points.first.day),
                   style: const TextStyle(
                     fontSize: 10,
-                    color: AppColors.grey400,
+                    color: AppColors.grey600,
                   ),
                 ),
               ),
               Text(
                 _label(points.last.day),
-                style: const TextStyle(fontSize: 10, color: AppColors.grey400),
+                style: const TextStyle(fontSize: 10, color: AppColors.grey600),
               ),
             ],
           ),

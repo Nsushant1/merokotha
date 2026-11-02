@@ -105,7 +105,7 @@ final class ListingDetailProvider
   }
 }
 
-String _$listingDetailHash() => r'37418a0ff39801dbe68c7103d58db0acb81581ee';
+String _$listingDetailHash() => r'a47b5e0613b209cd269fa708fc3c83f82a723aba';
 
 final class ListingDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ListingModel?>, String> {
@@ -158,7 +158,7 @@ final class SearchFilterNotifierProvider
 }
 
 String _$searchFilterNotifierHash() =>
-    r'86d19906e2c6dbcc96c96871d6f7bf9a2e81b9e9';
+    r'ac2c4a749897d2192ba25d140b576117971317f9';
 
 abstract class _$SearchFilterNotifier extends $Notifier<SearchFilter> {
   SearchFilter build();
@@ -413,7 +413,7 @@ final class FavouriteNotifierProvider
   }
 }
 
-String _$favouriteNotifierHash() => r'68e74e09d9c053de9728f0fbf4bbceccc4110126';
+String _$favouriteNotifierHash() => r'd330f0a3b0e2ad5c1f912829208401d5aaea36a2';
 
 abstract class _$FavouriteNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -466,7 +466,7 @@ final class SendInquiryNotifierProvider
 }
 
 String _$sendInquiryNotifierHash() =>
-    r'997b956d3ec6e9db756f53d7234b36d8ecd48676';
+    r'87cd4dccf68f083cf973b3a59413152244ae94fe';
 
 abstract class _$SendInquiryNotifier extends $Notifier<SendInquiryState> {
   SendInquiryState build();

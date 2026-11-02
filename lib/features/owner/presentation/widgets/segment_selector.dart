@@ -26,7 +26,7 @@ class SegmentSelector<T> extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.only(right: isLast ? 0 : 8),
             child: Material(
-              color: isSelected ? AppColors.accent : Colors.white,
+              color: isSelected ? AppColors.primary : Colors.white,
               borderRadius: BorderRadius.circular(AppSizes.radiusMd),
               child: InkWell(
                 onTap: () => onChanged(v),
@@ -36,7 +36,7 @@ class SegmentSelector<T> extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppSizes.radiusMd),
                     border: Border.all(
-                      color: isSelected ? AppColors.accent : AppColors.border,
+                      color: isSelected ? AppColors.primary : AppColors.border,
                       width: isSelected ? 1.6 : 1.2,
                     ),
                   ),

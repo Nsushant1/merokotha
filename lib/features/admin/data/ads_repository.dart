@@ -16,8 +16,14 @@ class AdsRepository {
   /// Single-field query (no composite index needed); placement + priority
   /// are filtered/sorted client-side. Existing composite index on
   /// placement+status+priority remains valid for console queries.
-  Stream<List<AdModel>> watchActiveAds(String slot) {
-    return _ads.where('status', isEqualTo: 'active').snapshots().map((s) {
+  /// Capped so the home/landing first paint never scans the whole ads
+  /// collection on a cold start.
+  Stream<List<AdModel>> watchActiveAds(String slot, {int limit = 20}) {
+    return _ads
+        .where('status', isEqualTo: 'active')
+        .limit(limit)
+        .snapshots()
+        .map((s) {
       final list =
           s.docs
               .map((d) => AdModel.fromSnapshot(d))

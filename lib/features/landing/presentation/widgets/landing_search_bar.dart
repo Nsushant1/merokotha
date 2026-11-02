@@ -100,7 +100,7 @@ class _LandingSearchBarState extends State<LandingSearchBar> {
               decoration: InputDecoration(
                 hintText: 'Search by location or name…',
                 hintStyle: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.grey400,
+                  color: AppColors.grey600,
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,

@@ -24,12 +24,8 @@ Stream<List<ListingModel>> allListings(Ref ref) {
   return ref.watch(adminRepositoryProvider).watchAllListings();
 }
 
-/// Listings awaiting verification review (admin).
-final pendingListingsProvider = StreamProvider<List<ListingModel>>(
-  (ref) => ref.watch(adminRepositoryProvider).watchPendingListings(),
-);
-
-/// Agent applications awaiting review (admin).
+/// Agent applications awaiting verification review (admin).
+/// Room listings are NOT part of admin review — they publish immediately.
 final pendingAgentApplicationsProvider =
     StreamProvider<List<AgentApplicationModel>>(
       (ref) => ref
@@ -151,33 +147,6 @@ class AdminAction extends _$AdminAction {
       state = state.copyWith(isLoading: false, success: true);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
-    }
-  }
-
-  Future<bool> reviewListing(
-    String listingId, {
-    required bool approved,
-    String? reason,
-    required String decidedBy,
-  }) async {
-    state = state.copyWith(isLoading: true, clearError: true);
-    try {
-      await ref
-          .read(adminRepositoryProvider)
-          .reviewListing(
-            listingId: listingId,
-            approved: approved,
-            reason: reason,
-            decidedBy: decidedBy,
-          );
-      state = state.copyWith(isLoading: false, success: true);
-      return true;
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Failed to save review: $e',
-      );
-      return false;
     }
   }
 

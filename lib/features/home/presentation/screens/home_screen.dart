@@ -6,6 +6,7 @@ import 'package:merokotha/features/customer/providers/room_view_mode_provider.da
 
 import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
+import 'package:merokotha/core/constants/listing_options.dart';
 import 'package:merokotha/core/i18n/localization.dart';
 import 'package:merokotha/core/router/app_routes.dart';
 import 'package:merokotha/core/theme/app_decorations.dart';
@@ -33,24 +34,16 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userAsync = ref.watch(currentUserProvider);
-    final listingsAsync = ref.watch(activeListingsProvider);
-    final favIds = ref.watch(favouriteIdsProvider).asData?.value ?? [];
-    final isGrid = ref.watch(roomViewModeProvider);
-    final selectedL1 = ref.watch(searchFilterProvider).categoryL1Id;
-    final myListingsAsync = ref.watch(ownerListingsProvider);
-    final pendingCount = ref.watch(pendingInquiryCountProvider);
-
-    final myListings = myListingsAsync.asData?.value ?? [];
-    final pending = pendingCount.asData?.value ?? 0;
-    final showOwnerHub = myListings.isNotEmpty || pending > 0;
-
+    // Intentionally subscription-free: the header, owner hub and feed
+    // below each watch only their own inputs, so a favourite toggle,
+    // filter edit or profile write rebuilds one section, not the page.
+    // `ref` is used for reads (refresh, navigation callbacks) only.
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          color: AppColors.accent,
+          color: AppColors.primary,
           onRefresh: () async {
             ref.invalidate(activeListingsProvider);
             ref.invalidate(ownerListingsProvider);
@@ -59,137 +52,7 @@ class HomeScreen extends ConsumerWidget {
           },
           child: CustomScrollView(
             slivers: [
-              // ── Brand header (logo + bell + avatar) ──
-              SliverToBoxAdapter(
-                child: Container(
-                  color: Colors.white,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSizes.pagePadding,
-                    14,
-                    AppSizes.pagePadding,
-                    0,
-                  ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.asset(
-                          'assets/merokotha.png',
-                          width: 34,
-                          height: 34,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: RichText(
-                          text: TextSpan(
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: 'Mero ',
-                                style: TextStyle(color: AppColors.primary),
-                              ),
-                              TextSpan(
-                                text: 'Kotha',
-                                style: TextStyle(color: AppColors.accent),
-                              ),
-                            ],
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const _AgentEntry(),
-                      const SizedBox(width: 10),
-                      userAsync.when(
-                        data: (u) => GestureDetector(
-                          onTap: () => context.push(AppRoutes.profile),
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.accent,
-                                width: 2,
-                              ),
-                            ),
-                            child: UserAvatar(
-                              name: u?.name ?? 'User',
-                              photoUrl: u?.photoUrl,
-                              size: 36,
-                              backgroundColor: AppColors.primaryLight,
-                            ),
-                          ),
-                        ),
-                        loading: () => const SizedBox(width: 42, height: 42),
-                        error: (_, _) => const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              // ── Greeting + search ──
-              SliverToBoxAdapter(
-                child: Container(
-                  decoration: AppDecorations.headerBand,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSizes.pagePadding,
-                    16,
-                    AppSizes.pagePadding,
-                    20,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      userAsync.when(
-                        data: (u) => OwnerGreeting(name: u?.name ?? 'there'),
-                        loading: () => Text(
-                          'Hello there',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        error: (_, _) => const SizedBox.shrink(),
-                      ),
-                      const SizedBox(height: 4),
-                      userAsync.when(
-                        data: (u) => Row(
-                          children: [
-                            const Icon(
-                              Icons.location_on_rounded,
-                              size: 14,
-                              color: AppColors.accent,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                u?.location ?? 'Kathmandu',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                        loading: () => const SizedBox.shrink(),
-                        error: (_, _) => const SizedBox.shrink(),
-                      ),
-                      const SizedBox(height: 18),
-                      MkSearchField.readOnly(
-                        hint: tr(ref, 'home_search_hint'),
-                        onTap: () => context.push(AppRoutes.search),
-                        suffix: MkSearchSuffixButton(
-                          icon: Icons.tune_rounded,
-                          onTap: () => context.push(AppRoutes.search),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              const _HeaderSlivers(),
 
               // ── Dynamic sponsored ads (Firebase, 'home' placement) ──
               SliverToBoxAdapter(
@@ -205,166 +68,10 @@ class HomeScreen extends ConsumerWidget {
               ),
 
               // ── Owner hub (conditional) ──
-              if (showOwnerHub) ...[
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.pagePadding,
-                    ),
-                    child: myListingsAsync.when(
-                      data: (l) => OwnerStatsRow(listings: l),
-                      loading: () => const _StatsSkeleton(),
-                      error: (e, _) => MkErrorWidget(
-                        message: e.toString(),
-                        onRetry: () => ref.invalidate(ownerListingsProvider),
-                      ),
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.pagePadding,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        OwnerSectionHeader(title: 'Quick actions'),
-                        const SizedBox(height: 12),
-                        const OwnerQuickActions(),
-                      ],
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 28)),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.pagePadding,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        OwnerSectionHeader(
-                          title: 'Pending inquiries',
-                          onSeeAll: () =>
-                              context.push(AppRoutes.ownerInquiries),
-                        ),
-                        const SizedBox(height: 12),
-                        const OwnerRecentInquiries(),
-                      ],
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 28)),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.pagePadding,
-                    ),
-                    child: OwnerSectionHeader(
-                      title: 'My listings',
-                      onSeeAll: () => context.push(AppRoutes.myListings),
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                const _MyListingsPreview(),
-              ] else ...[
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.pagePadding,
-                    ),
-                    child: _PostRoomCta(
-                      onTap: () => context.push(AppRoutes.uploadListing),
-                    ),
-                  ),
-                ),
-              ],
+              const _OwnerHubSlivers(),
 
-              // ── Filter chips ──
-              SliverToBoxAdapter(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 16),
-                    _CategoryChipRow(
-                      selected: selectedL1,
-                      onSelect: (id) => ref
-                          .read(searchFilterProvider.notifier)
-                          .setCategory(categoryL1Id: id),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-
-              // ── Explore feed ──
-              listingsAsync.when(
-                loading: () =>
-                    const SliverToBoxAdapter(child: _ListingFeedSkeleton()),
-                error: (e, _) => SliverToBoxAdapter(
-                  child: MkErrorWidget(
-                    message: e.toString(),
-                    onRetry: () => ref.invalidate(activeListingsProvider),
-                  ),
-                ),
-                data: (allListings) {
-                  final listings = selectedL1 == null
-                      ? allListings
-                      : allListings
-                            .where((l) => l.roomType == selectedL1)
-                            .toList();
-
-                  if (listings.isEmpty) {
-                    return SliverToBoxAdapter(
-                      child: MkEmptyState(
-                        title: 'No rooms found',
-                        subtitle: selectedL1 != null
-                            ? 'No rooms in this category. Try a different type.'
-                            : 'No listings yet. Check back soon.',
-                        icon: Icons.house_outlined,
-                      ),
-                    );
-                  }
-
-                  return SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSizes.pagePadding,
-                          ),
-                          child: RoomSectionHeader(
-                            title:
-                                '${tr(ref, 'home_explore')} (${listings.length})',
-                            actionLabel: tr(ref, 'home_view_all'),
-                            onAction: () => context.push(AppRoutes.search),
-                            isGrid: isGrid,
-                            onToggle: () => ref
-                                .read(roomViewModeProvider.notifier)
-                                .toggle(),
-                          ),
-                        ),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 14)),
-                      RoomFeedSlivers(
-                        listings: listings,
-                        isGrid: isGrid,
-                        favouriteIds: favIds,
-                        onFavourite: (l) =>
-                            ref.read(favouriteProvider.notifier).toggle(l),
-                        onTap: (l) => context.push(
-                          AppRoutes.roomDetail.replaceAll(':id', l.id),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+              // ── Filter chips + explore feed ──
+              const _FeedSlivers(),
 
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
@@ -372,21 +79,37 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
 
-      // Post-a-room stays one thumb-tap away everywhere on Home; the map
-      // companion keeps browse-by-location equally close. Same red-gradient
-      // language as the bottom-nav center action.
+      // Post-a-room stays one thumb-tap away everywhere on Home; icon-only
+      // deep-blue circle (no label) keeps the hierarchy calm. Map companion
+      // stays a quiet white circle.
       floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          FloatingActionButton(
-            heroTag: 'home_post_room',
-            onPressed: () => context.push(AppRoutes.uploadListing),
-            tooltip: 'Post a room',
-            backgroundColor: AppColors.accent,
-            foregroundColor: Colors.white,
-            shape: const CircleBorder(),
-            child: const Icon(Icons.add_rounded, size: 30),
+          Semantics(
+            button: true,
+            label: 'Post a room for free',
+            child: GestureDetector(
+              onTap: () => context.push(AppRoutes.uploadListing),
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  gradient: AppColors.brandGradient,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    width: 2,
+                  ),
+                  boxShadow: AppSizes.shadowButton,
+                ),
+                child: const Icon(
+                  Icons.add_rounded,
+                  size: 30,
+                  color: Colors.white,
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           FloatingActionButton.small(
@@ -402,6 +125,372 @@ class HomeScreen extends ConsumerWidget {
       ),
 
       bottomNavigationBar: const HomeBottomNav(currentIndex: 0),
+    );
+  }
+}
+
+/// Brand header, greeting and search field.
+///
+/// Owns this section's only `currentUserProvider` subscription, shared by
+/// the avatar, greeting and location — profile writes no longer rebuild
+/// the feed or owner hub below.
+class _HeaderSlivers extends ConsumerWidget {
+  const _HeaderSlivers();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final userAsync = ref.watch(currentUserProvider);
+    // Firebase display name as a fallback when the profile document has
+    // no name yet — the greeting must never show a generic placeholder
+    // for a signed-in user whose name is known to Auth.
+    final authName =
+        ref.watch(authStateProvider).value?.displayName?.trim() ?? '';
+    return SliverMainAxisGroup(
+      slivers: [
+        // ── Brand header (logo + bell + avatar) ──
+        SliverToBoxAdapter(
+          child: Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.pagePadding,
+              14,
+              AppSizes.pagePadding,
+              0,
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    'assets/merokotha.png',
+                    width: 34,
+                    height: 34,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'Mero ',
+                          style: TextStyle(color: AppColors.primary),
+                        ),
+                        TextSpan(
+                          text: 'Kotha',
+                          style: TextStyle(color: AppColors.accent),
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const _AgentEntry(),
+                const SizedBox(width: 10),
+                userAsync.when(
+                  data: (u) => GestureDetector(
+                    onTap: () => context.push(AppRoutes.profile),
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.primary, width: 2),
+                      ),
+                      child: UserAvatar(
+                        name: u?.name ?? 'User',
+                        photoUrl: u?.photoUrl,
+                        size: 36,
+                        backgroundColor: AppColors.primaryLight,
+                      ),
+                    ),
+                  ),
+                  loading: () => const SizedBox(width: 42, height: 42),
+                  error: (_, _) => const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // ── Greeting + search ──
+        SliverToBoxAdapter(
+          child: Container(
+            decoration: AppDecorations.headerBand,
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.pagePadding,
+              16,
+              AppSizes.pagePadding,
+              20,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                userAsync.when(
+                  data: (u) {
+                    final profileName = u?.name.trim() ?? '';
+                    final name = profileName.isNotEmpty
+                        ? profileName
+                        : (authName.isNotEmpty ? authName : 'there');
+                    return OwnerGreeting(name: name);
+                  },
+                  // Neutral skeleton while the profile loads — never a
+                  // wrong generic name.
+                  loading: () => const ShimmerLoading(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ShimmerBox(width: 110, height: 12),
+                        SizedBox(height: 6),
+                        ShimmerBox(width: 150, height: 26),
+                      ],
+                    ),
+                  ),
+                  error: (_, _) => const SizedBox.shrink(),
+                ),
+                const SizedBox(height: 4),
+                userAsync.when(
+                  data: (u) => Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          u?.location ?? 'Kathmandu',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  loading: () => const SizedBox.shrink(),
+                  error: (_, _) => const SizedBox.shrink(),
+                ),
+                const SizedBox(height: 18),
+                MkSearchField.readOnly(
+                  hint: tr(ref, 'home_search_hint'),
+                  onTap: () => context.push(AppRoutes.search),
+                  suffix: MkSearchSuffixButton(
+                    icon: Icons.tune_rounded,
+                    onTap: () => context.push(AppRoutes.search),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Owner hub (stats, quick actions, pending inquiries, listings preview)
+/// or the post-a-room CTA when the user has neither.
+///
+/// Owns the `ownerListingsProvider` and `pendingInquiryCountProvider`
+/// subscriptions, so hub updates never rebuild the header or feed.
+class _OwnerHubSlivers extends ConsumerWidget {
+  const _OwnerHubSlivers();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final myListingsAsync = ref.watch(ownerListingsProvider);
+    final pending = ref.watch(pendingInquiryCountProvider).asData?.value ?? 0;
+    final myListings = myListingsAsync.asData?.value ?? [];
+    final showOwnerHub = myListings.isNotEmpty || pending > 0;
+
+    return SliverMainAxisGroup(
+      slivers: [
+        if (showOwnerHub) ...[
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.pagePadding,
+              ),
+              child: myListingsAsync.when(
+                data: (l) => OwnerStatsRow(listings: l),
+                loading: () => const _StatsSkeleton(),
+                error: (e, _) => MkErrorWidget(
+                  message: e.toString(),
+                  onRetry: () => ref.invalidate(ownerListingsProvider),
+                ),
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.pagePadding,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  OwnerSectionHeader(title: 'Quick actions'),
+                  const SizedBox(height: 12),
+                  const OwnerQuickActions(),
+                ],
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 28)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.pagePadding,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  OwnerSectionHeader(
+                    title: 'Pending inquiries',
+                    onSeeAll: () => context.push(AppRoutes.ownerInquiries),
+                  ),
+                  const SizedBox(height: 12),
+                  const OwnerRecentInquiries(),
+                ],
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 28)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.pagePadding,
+              ),
+              child: OwnerSectionHeader(
+                title: 'My listings',
+                onSeeAll: () => context.push(AppRoutes.myListings),
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 12)),
+          const _MyListingsPreview(),
+        ] else ...[
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.pagePadding,
+              ),
+              child: _PostRoomCta(
+                onTap: () => context.push(AppRoutes.uploadListing),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Category chips plus the explore feed.
+///
+/// Subscribes to the feed inputs only — and to the filter via `select`,
+/// so edits to unrelated filter fields (price, sorting, …) made on the
+/// search screen no longer rebuild the home feed.
+class _FeedSlivers extends ConsumerWidget {
+  const _FeedSlivers();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final listingsAsync = ref.watch(activeListingsProvider);
+    final favIds = ref.watch(favouriteIdsProvider).asData?.value ?? [];
+    final isGrid = ref.watch(roomViewModeProvider);
+    final selectedL1 = ref.watch(
+      searchFilterProvider.select((f) => f.categoryL1Id),
+    );
+
+    return SliverMainAxisGroup(
+      slivers: [
+        // ── Filter chips ──
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              const SizedBox(height: 16),
+              _CategoryChipRow(
+                selected: selectedL1,
+                onSelect: (id) => ref
+                    .read(searchFilterProvider.notifier)
+                    .setCategory(categoryL1Id: id),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+
+        // ── Explore feed ──
+        listingsAsync.when(
+          loading: () =>
+              const SliverToBoxAdapter(child: _ListingFeedSkeleton()),
+          error: (e, _) => SliverToBoxAdapter(
+            child: MkErrorWidget(
+              message: e.toString(),
+              onRetry: () => ref.invalidate(activeListingsProvider),
+            ),
+          ),
+          data: (allListings) {
+            final listings = selectedL1 == null
+                ? allListings
+                : allListings.where((l) => l.roomType == selectedL1).toList();
+
+            if (listings.isEmpty) {
+              return SliverToBoxAdapter(
+                child: MkEmptyState(
+                  title: 'No rooms found',
+                  subtitle: selectedL1 != null
+                      ? 'No rooms in this category. Try a different type.'
+                      : 'No listings yet. Check back soon.',
+                  icon: Icons.house_outlined,
+                ),
+              );
+            }
+
+            return SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.pagePadding,
+                    ),
+                    child: RoomSectionHeader(
+                      title:
+                          '${tr(ref, 'home_explore')} (${listings.length})',
+                      actionLabel: tr(ref, 'home_view_all'),
+                      onAction: () => context.push(AppRoutes.search),
+                      isGrid: isGrid,
+                      onToggle: () =>
+                          ref.read(roomViewModeProvider.notifier).toggle(),
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                RoomFeedSlivers(
+                  listings: listings,
+                  isGrid: isGrid,
+                  favouriteIds: favIds,
+                  onFavourite: (l) =>
+                      ref.read(favouriteProvider.notifier).toggle(l),
+                  onTap: (l) => context.push(
+                    AppRoutes.roomDetail.replaceAll(':id', l.id),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -431,12 +520,12 @@ class _AgentEntry extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          gradient: pending ? null : AppColors.accentGradient,
+          gradient: pending ? null : AppColors.brandGradient,
           color: pending ? AppColors.warning : null,
           borderRadius: BorderRadius.circular(AppSizes.radiusFull),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x40FF1F2D),
+              color: Color(0x330757B8),
               blurRadius: 12,
               offset: Offset(0, 4),
             ),
@@ -470,8 +559,8 @@ class _AgentEntry extends ConsumerWidget {
 }
 
 /// High-contrast card advertising free posting for users without
-/// listings yet. Red conversion gradient + yellow FREE badge + white
-/// Post pill so the eye lands here first.
+/// listings yet. Deep-blue gradient + warm gold FREE badge + white
+/// Post pill — elegant, calm, and consistent with the rest of the app.
 class _PostRoomCta extends StatelessWidget {
   final VoidCallback onTap;
   const _PostRoomCta({required this.onTap});
@@ -481,9 +570,9 @@ class _PostRoomCta extends StatelessWidget {
     return Consumer(
       builder: (context, ref, _) => Container(
         decoration: BoxDecoration(
-          gradient: AppColors.accentGradient,
+          gradient: AppColors.brandGradient,
           borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-          boxShadow: AppSizes.shadowAccentButton,
+          boxShadow: AppSizes.shadowButton,
         ),
         clipBehavior: Clip.antiAlias,
         child: Material(
@@ -537,7 +626,7 @@ class _PostRoomCta extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFC93C),
+                                color: AppColors.gold,
                                 borderRadius: BorderRadius.circular(
                                   AppSizes.radiusFull,
                                 ),
@@ -548,7 +637,7 @@ class _PostRoomCta extends StatelessWidget {
                                   fontSize: 10,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 0.6,
-                                  color: Color(0xFF7A1F0A),
+                                  color: AppColors.goldDark,
                                 ),
                               ),
                             ),
@@ -585,14 +674,14 @@ class _PostRoomCta extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.accentDark,
+                            color: AppColors.primaryDark,
                           ),
                         ),
                         const SizedBox(width: 4),
                         const Icon(
                           Icons.arrow_forward_rounded,
                           size: 16,
-                          color: AppColors.accentDark,
+                          color: AppColors.primaryDark,
                         ),
                       ],
                     ),
@@ -829,17 +918,6 @@ class _ListingFeedSkeleton extends StatelessWidget {
   }
 }
 
-const _roomTypeOptions = [
-  ('room', 'Room'),
-  ('flat', 'Flat'),
-  ('apartment', 'Apartment'),
-  ('house', 'House'),
-  ('office', 'Office'),
-  ('shop', 'Shop'),
-  ('land', 'Land'),
-  ('other', 'Other'),
-];
-
 class _CategoryChipRow extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onSelect;
@@ -855,7 +933,7 @@ class _CategoryChipRow extends StatelessWidget {
           selected: selected == null,
           onTap: () => onSelect(null),
         ),
-        ..._roomTypeOptions.map(
+        ...kRoomTypeOptions.map(
           (c) => MkChip(
             label: c.$2,
             selected: selected == c.$1,

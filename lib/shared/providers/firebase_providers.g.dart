@@ -95,7 +95,7 @@ final class FirebaseFirestoreProvider
   }
 }
 
-String _$firebaseFirestoreHash() => r'b513c8e6cdbc34aacd77d4decc44acff7cce1f51';
+String _$firebaseFirestoreHash() => r'06ccd3efcb7a7cf741c8a3ac7180fcd8c1363171';
 
 @ProviderFor(firebaseStorage)
 final firebaseStorageProvider = FirebaseStorageProvider._();

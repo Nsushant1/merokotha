@@ -58,6 +58,8 @@ class UploadListingNotifier extends _$UploadListingNotifier {
     required String roomType,
     required double rentPerMonth,
     required double depositAmount,
+    double salePrice = 0,
+    ListingPurpose purpose = ListingPurpose.rent,
     required int floor,
     required int totalFloors,
     required FurnishingType furnishing,
@@ -81,8 +83,10 @@ class UploadListingNotifier extends _$UploadListingNotifier {
         ownerName: ownerName,
         ownerPhotoUrl: ownerPhotoUrl,
         title: title,
-        rentPerMonth: rentPerMonth,
-        depositAmount: depositAmount,
+        rentPerMonth: purpose == ListingPurpose.sale ? 0 : rentPerMonth,
+        depositAmount: purpose == ListingPurpose.sale ? 0 : depositAmount,
+        salePrice: purpose == ListingPurpose.sale ? salePrice : 0,
+        purpose: purpose,
         floor: floor,
         totalFloors: totalFloors,
         furnishing: furnishing,
@@ -94,7 +98,8 @@ class UploadListingNotifier extends _$UploadListingNotifier {
         nearbyLandmarks: nearbyLandmarks,
         availableFrom: availableFrom,
         status: ListingStatus.active,
-        verificationStatus: VerificationStatus.pending,
+        // Rooms publish immediately — no admin approval step.
+        verificationStatus: VerificationStatus.verified,
         publicPhone: _cleanPhone(publicPhone),
         whatsappNumber: _cleanPhone(whatsappNumber),
         hideDisplayName: hideDisplayName,
@@ -122,6 +127,8 @@ class UploadListingNotifier extends _$UploadListingNotifier {
     required String roomType,
     required double rentPerMonth,
     required double depositAmount,
+    double? salePrice,
+    ListingPurpose? purpose,
     required int floor,
     required int totalFloors,
     required FurnishingType furnishing,
@@ -137,7 +144,7 @@ class UploadListingNotifier extends _$UploadListingNotifier {
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      await ref.read(ownerRepositoryProvider).updateListing(listingId, {
+      final data = <String, Object?>{
         'title': title,
         'roomType': roomType,
         'rentPerMonth': rentPerMonth,
@@ -151,14 +158,18 @@ class UploadListingNotifier extends _$UploadListingNotifier {
         'geoPoint': ?geoPoint,
         'address': ?address,
         'nearbyLandmarks': ?nearbyLandmarks,
-        // Every content edit returns the listing to pending review.
-        'verificationStatus': VerificationStatus.pending.name,
+        // Listers never touch the verification field: rooms publish
+        // immediately with no approval step. Availability-only changes
+        // go through toggleListingStatus below.
         // Written unconditionally (null clears) so listers can remove a
         // previously set contact number.
         'publicPhone': _cleanPhone(publicPhone),
         'whatsappNumber': _cleanPhone(whatsappNumber),
         'hideDisplayName': ?hideDisplayName,
-      });
+      };
+      if (purpose != null) data['purpose'] = purpose.name;
+      if (salePrice != null) data['salePrice'] = salePrice;
+      await ref.read(ownerRepositoryProvider).updateListing(listingId, data);
       state = state.copyWith(isLoading: false, success: true);
     } catch (_) {
       state = state.copyWith(

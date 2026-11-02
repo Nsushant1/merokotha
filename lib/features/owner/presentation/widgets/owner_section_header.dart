@@ -22,9 +22,13 @@ class OwnerSectionHeader extends StatelessWidget {
           ),
         ),
         if (onSeeAll != null)
-          GestureDetector(
-            onTap: onSeeAll,
-            behavior: HitTestBehavior.opaque,
+          TextButton(
+            onPressed: onSeeAll,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.padded,
+            ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [

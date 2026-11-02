@@ -67,6 +67,7 @@ Future<void> showReportDialog(
               const SizedBox(height: 8),
               TextField(
                 controller: detailsCtrl,
+                autofocus: true,
                 maxLines: 3,
                 maxLength: 500,
                 decoration: const InputDecoration(
@@ -91,15 +92,17 @@ Future<void> showReportDialog(
             onPressed: () async {
               setState(() => submitting = true);
               try {
-                await ref.read(reportsRepositoryProvider).submitReport(
-                  reporterId: user.id,
-                  reporterName: user.name,
-                  listingId: listing.id,
-                  listingTitle: listing.title,
-                  ownerId: listing.ownerId,
-                  category: category,
-                  details: detailsCtrl.text.trim(),
-                );
+                await ref
+                    .read(reportsRepositoryProvider)
+                    .submitReport(
+                      reporterId: user.id,
+                      reporterName: user.name,
+                      listingId: listing.id,
+                      listingTitle: listing.title,
+                      ownerId: listing.ownerId,
+                      category: category,
+                      details: detailsCtrl.text.trim(),
+                    );
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(

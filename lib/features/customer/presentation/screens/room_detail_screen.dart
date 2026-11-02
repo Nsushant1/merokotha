@@ -95,6 +95,10 @@ class _RoomDetailSkeleton extends StatelessWidget {
 class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
   int _photoIndex = 0;
 
+  /// Saved during build so [dispose] can clear it without touching `ref`
+  /// after unmount begins (using ref in dispose throws).
+  PendingInquiryNotifier? _pendingInquiry;
+
   /// Opens the room location in the device maps app, keeping the listing
   /// context (previously this just opened the generic in-app map).
   /// Falls back to the in-app map when no maps handler exists.
@@ -115,12 +119,13 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
   void dispose() {
     // Leaving the room drops any unsent guest inquiry intent set via
     // Message Owner, so a later unrelated sign-in can't resume it.
-    ref.read(pendingInquiryProvider.notifier).clear();
+    _pendingInquiry?.clear();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    _pendingInquiry = ref.read(pendingInquiryProvider.notifier);
     final listingAsync = ref.watch(listingDetailProvider(widget.listingId));
     final isFav = ref.watch(isListingFavouritedProvider(widget.listingId));
     final userAsync = ref.watch(currentUserProvider);
@@ -128,11 +133,37 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: listingAsync.when(
-        loading: () => const _RoomDetailSkeleton(),
-        error: (e, _) => MkErrorWidget(message: e.toString()),
+        loading: () => Scaffold(
+          appBar: AppBar(
+            leading: BackButton(onPressed: () => context.pop()),
+            backgroundColor: Colors.white,
+          ),
+          body: const _RoomDetailSkeleton(),
+        ),
+        error: (e, _) => Scaffold(
+          appBar: AppBar(
+            leading: BackButton(onPressed: () => context.pop()),
+            backgroundColor: Colors.white,
+          ),
+          body: MkErrorWidget(
+            message: e.toString(),
+            onRetry: () =>
+                ref.invalidate(listingDetailProvider(widget.listingId)),
+          ),
+        ),
         data: (listing) {
           if (listing == null) {
-            return const MkErrorWidget(message: 'Listing not found');
+            return Scaffold(
+              appBar: AppBar(
+                leading: BackButton(onPressed: () => context.pop()),
+                backgroundColor: Colors.white,
+              ),
+              body: MkErrorWidget(
+                message: 'Listing not found',
+                onRetry: () =>
+                    ref.invalidate(listingDetailProvider(widget.listingId)),
+              ),
+            );
           }
           return Stack(
             children: [
@@ -178,10 +209,8 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                           Row(
                             children: [
                               ListingTypeBadge(
-                                label: listing.roomType == 'land'
-                                    ? 'For Sale'
-                                    : 'For Rent',
-                                forSale: listing.roomType == 'land',
+                                label: listing.purposeLabel,
+                                forSale: listing.isForSale,
                               ),
                               const SizedBox(width: 8),
                               if (listing.address != null)
@@ -191,7 +220,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                                       const Icon(
                                         Icons.location_on_rounded,
                                         size: 14,
-                                        color: AppColors.accent,
+                                        color: AppColors.primary,
                                       ),
                                       const SizedBox(width: 4),
                                       Expanded(
@@ -218,7 +247,8 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                             children: [
                               Expanded(
                                 child: PriceBadge(
-                                  amount: listing.rentPerMonth,
+                                  amount: listing.displayPrice,
+                                  showPerMonth: listing.isForRent,
                                   fontSize: 22,
                                 ),
                               ),
@@ -240,7 +270,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                                         '${listing.viewCount} views',
                                         style: const TextStyle(
                                           fontSize: 12,
-                                          color: AppColors.grey400,
+                                          color: AppColors.grey600,
                                         ),
                                       ),
                                     ],
@@ -259,7 +289,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                                         'Listed ${Formatters.timeAgo(listing.createdAt)}',
                                         style: const TextStyle(
                                           fontSize: 12,
-                                          color: AppColors.grey400,
+                                          color: AppColors.grey600,
                                         ),
                                       ),
                                     ],
@@ -271,30 +301,22 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
 
                           const SizedBox(height: 14),
 
-                          // Verification badge (+ review reason when rejected).
-                          Row(
-                            children: [
-                              StatusBadge.fromVerification(
-                                listing.verificationStatus,
-                              ),
-                              if (listing.isSuspended) ...[
-                                const SizedBox(width: 8),
-                                StatusBadge.suspended(),
-                              ],
-                            ],
-                          ),
-                          if (listing.isRejected &&
-                              (listing.reviewReason?.isNotEmpty ?? false))
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                'Note from review: ${listing.reviewReason}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.error,
-                                  height: 1.4,
-                                ),
-                              ),
+                          // Sponsored slot directly below the listed date —
+                          // same in-feed ad component and placement logic as
+                          // the room feeds (Firebase 'home' ads first,
+                          // bundled promos as fallback, never an empty gap).
+                          // Same 20px side padding via the parent, 148px
+                          // height, 14px rhythm above and below.
+                          const FirebaseInFeedPromo(slot: 'home'),
+
+                          const SizedBox(height: 14),
+
+                          // Suspension badge (report moderation). Rooms
+                          // publish with no approval step, so there is no
+                          // verification badge or review note here.
+                          if (listing.isSuspended)
+                            Row(
+                              children: [StatusBadge.suspended()],
                             ),
 
                           // Spec pills (design.jpeg: 3 Room / 2 Bathroom / 1 Parking).
@@ -381,13 +403,13 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                               icon: const Icon(
                                 Icons.flag_outlined,
                                 size: 16,
-                                color: AppColors.grey400,
+                                color: AppColors.grey600,
                               ),
                               label: const Text(
                                 'Report listing',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: AppColors.grey400,
+                                  color: AppColors.grey600,
                                 ),
                               ),
                             ),
@@ -439,19 +461,19 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                                 icon: const Icon(
                                   Icons.navigation_rounded,
                                   size: 18,
-                                  color: AppColors.accent,
+                                  color: AppColors.primary,
                                 ),
                                 label: const Text(
                                   'Get Directions',
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.accent,
+                                    color: AppColors.primary,
                                   ),
                                 ),
                                 style: OutlinedButton.styleFrom(
                                   side: const BorderSide(
-                                    color: AppColors.accent,
+                                    color: AppColors.primary,
                                     width: 1.5,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -472,9 +494,23 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                     ),
                   ),
 
+                  // First existing hardcoded promo (Pitambari) as a single
+                  // static placement — same `InFeedPromoCarousel` component,
+                  // artwork, tap-to-URL and AD marker as the feed slots, but
+                  // pinned to the first destination instead of rotating or
+                  // depending on live Firebase ads. Same 20px side padding
+                  // and 148px height. No duplicate or fake ads.
                   SliverToBoxAdapter(
-                    child: MoreRoomsSection(excludeListingId: widget.listingId),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
+                      child: InFeedPromoCarousel(
+                        destinations: [inFeedPromoDestinations.first],
+                      ),
+                    ),
                   ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
+
+                  MoreRoomsSlivers(excludeListingId: widget.listingId),
 
                   const SliverToBoxAdapter(child: SizedBox(height: 120)),
                 ],

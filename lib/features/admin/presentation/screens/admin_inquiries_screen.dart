@@ -168,7 +168,7 @@ class _AdminInquiryCard extends StatelessWidget {
                       '→ ${inquiry.ownerName ?? 'Owner'}',
                       style: const TextStyle(
                         fontSize: 11,
-                        color: AppColors.grey400,
+                        color: AppColors.grey600,
                       ),
                     ),
                   ],
@@ -221,7 +221,7 @@ class _AdminInquiryCard extends StatelessWidget {
               const Spacer(),
               Text(
                 Formatters.timeAgo(inquiry.createdAt),
-                style: const TextStyle(fontSize: 11, color: AppColors.grey400),
+                style: const TextStyle(fontSize: 11, color: AppColors.grey600),
               ),
             ],
           ),

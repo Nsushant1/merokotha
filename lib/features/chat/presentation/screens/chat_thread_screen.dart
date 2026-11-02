@@ -448,19 +448,35 @@ class _JumpToLatest extends StatelessWidget {
 /// Guarantees the lister (owner/agent) sees the sender's profile and message
 /// even when the thread was created empty on acceptance and no chat message
 /// exists yet. Both participants may read the inquiry (see firestore.rules).
-class _InquiryContextBanner extends ConsumerWidget {
+class _InquiryContextBanner extends ConsumerStatefulWidget {
   final String inquiryId;
   final String myUid;
 
   const _InquiryContextBanner({required this.inquiryId, required this.myUid});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final inquiryAsync = ref.watch(
-      inquiryRepositoryProvider.select((repo) => repo.watchInquiry(inquiryId)),
-    );
+  ConsumerState<_InquiryContextBanner> createState() =>
+      _InquiryContextBannerState();
+}
+
+class _InquiryContextBannerState extends ConsumerState<_InquiryContextBanner> {
+  late final Stream<InquiryModel?> _stream;
+
+  @override
+  void initState() {
+    super.initState();
+    // Cache the stream: creating it in build would resubscribe on every
+    // parent rebuild and restart the Firestore listener.
+    _stream = ref
+        .read(inquiryRepositoryProvider)
+        .watchInquiry(widget.inquiryId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final myUid = widget.myUid;
     return StreamBuilder<InquiryModel?>(
-      stream: inquiryAsync,
+      stream: _stream,
       builder: (context, snap) {
         final inquiry = snap.data;
         if (inquiry == null) return const SizedBox.shrink();
@@ -506,7 +522,7 @@ class _InquiryContextBanner extends ConsumerWidget {
                       'Move-in ${Formatters.date(inquiry.moveInDate)} · ${inquiry.listingTitle}',
                       style: const TextStyle(
                         fontSize: 11,
-                        color: AppColors.grey400,
+                        color: AppColors.grey600,
                       ),
                     ),
                     const SizedBox(height: 6),

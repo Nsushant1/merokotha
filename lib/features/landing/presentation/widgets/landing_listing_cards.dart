@@ -52,12 +52,15 @@ class LandingGridCard extends StatelessWidget {
                     Positioned(
                       top: 10,
                       right: 10,
-                      child: _TypeBadge(text: listing.roomTypeLabel),
+                      child: _TypeBadge(
+                        text: listing.purposeLabel,
+                        forSale: listing.isForSale,
+                      ),
                     ),
                     Positioned(
                       left: 10,
                       bottom: 10,
-                      child: _PriceTag(amount: listing.rentPerMonth),
+                      child: _PriceTag(amount: listing.displayPrice),
                     ),
                   ],
                 ),
@@ -181,13 +184,15 @@ class LandingListCard extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          'Rs. ${LandingTheme.formatPrice(listing.rentPerMonth)}',
+                          'Rs. ${LandingTheme.formatPrice(listing.displayPrice)}',
                           style: textTheme.titleMedium?.copyWith(
                             color: AppColors.price,
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        Text('/month', style: textTheme.bodySmall),
+                        if (listing.isForRent) ...[
+                          const SizedBox(width: 4),
+                          Text('/month', style: textTheme.bodySmall),
+                        ],
                       ],
                     ),
                   ],
@@ -226,15 +231,15 @@ class _PhotoFallback extends StatelessWidget {
 
 class _TypeBadge extends StatelessWidget {
   final String text;
-  const _TypeBadge({required this.text});
+  final bool forSale;
+  const _TypeBadge({required this.text, required this.forSale});
 
   @override
   Widget build(BuildContext context) {
-    final isLand = text.toLowerCase() == 'land';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: isLand ? AppColors.accent : AppColors.primary,
+        color: forSale ? AppColors.accent : AppColors.primary,
         borderRadius: BorderRadius.circular(AppSizes.radiusFull),
         boxShadow: const [
           BoxShadow(
@@ -245,7 +250,7 @@ class _TypeBadge extends StatelessWidget {
         ],
       ),
       child: Text(
-        isLand ? 'FOR SALE' : 'FOR RENT',
+        forSale ? 'FOR SALE' : 'FOR RENT',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: Colors.white,
           fontSize: 10,

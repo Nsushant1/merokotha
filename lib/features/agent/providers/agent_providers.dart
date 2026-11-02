@@ -71,6 +71,8 @@ class AgentUploadNotifier extends _$AgentUploadNotifier {
     required String roomType,
     required double rentPerMonth,
     required double depositAmount,
+    double salePrice = 0,
+    ListingPurpose purpose = ListingPurpose.rent,
     required int floor,
     required int totalFloors,
     required FurnishingType furnishing,
@@ -109,8 +111,10 @@ class AgentUploadNotifier extends _$AgentUploadNotifier {
         ownerPhone: null,
         ownerPhotoUrl: agentPhotoUrl,
         title: title,
-        rentPerMonth: rentPerMonth,
-        depositAmount: depositAmount,
+        rentPerMonth: purpose == ListingPurpose.sale ? 0 : rentPerMonth,
+        depositAmount: purpose == ListingPurpose.sale ? 0 : depositAmount,
+        salePrice: purpose == ListingPurpose.sale ? salePrice : 0,
+        purpose: purpose,
         floor: floor,
         totalFloors: totalFloors,
         furnishing: furnishing,
@@ -122,7 +126,8 @@ class AgentUploadNotifier extends _$AgentUploadNotifier {
         nearbyLandmarks: nearbyLandmarks,
         availableFrom: availableFrom,
         status: ListingStatus.active,
-        verificationStatus: VerificationStatus.pending,
+        // Rooms publish immediately — no admin approval step.
+        verificationStatus: VerificationStatus.verified,
         publicPhone: _cleanAgentPhone(publicPhone),
         whatsappNumber: _cleanAgentPhone(whatsappNumber),
         hideDisplayName: hideDisplayName,
@@ -161,6 +166,8 @@ class AgentUploadNotifier extends _$AgentUploadNotifier {
     required String roomType,
     required double rentPerMonth,
     required double depositAmount,
+    double? salePrice,
+    ListingPurpose? purpose,
     required int floor,
     required int totalFloors,
     required FurnishingType furnishing,
@@ -177,7 +184,7 @@ class AgentUploadNotifier extends _$AgentUploadNotifier {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final repo = ref.read(agentRepositoryProvider);
-      await repo.updateAgentListing(listingId, {
+      final data = <String, Object?>{
         'ownerName': agentDisplayName,
         // Drop any legacy top-level phone (rules allow removal, never
         // setting); the contact lives in `ownerContact` now.
@@ -195,12 +202,15 @@ class AgentUploadNotifier extends _$AgentUploadNotifier {
         'geoPoint': ?geoPoint,
         'address': ?address,
         'nearbyLandmarks': ?nearbyLandmarks,
-        // Every content edit returns the listing to pending review.
-        'verificationStatus': VerificationStatus.pending.name,
+        // Listers never touch the verification field: rooms publish
+        // immediately with no approval step.
         'publicPhone': _cleanAgentPhone(publicPhone),
         'whatsappNumber': _cleanAgentPhone(whatsappNumber),
         'hideDisplayName': ?hideDisplayName,
-      });
+      };
+      if (purpose != null) data['purpose'] = purpose.name;
+      if (salePrice != null) data['salePrice'] = salePrice;
+      await repo.updateAgentListing(listingId, data);
       await repo.saveOwnerContact(
         listingId: listingId,
         name: ownerName,

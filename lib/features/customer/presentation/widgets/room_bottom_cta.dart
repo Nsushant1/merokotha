@@ -36,31 +36,39 @@ class RoomBottomCTA extends ConsumerWidget {
     ),
     child: Row(
       children: [
-        Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-            onTap: () {
-              final price = Formatters.amount(listing.rentPerMonth);
-              final address = listing.address ?? '';
-              Share.share(
-                'Check out this ${listing.roomTypeLabel} on MeroKotha: '
-                '${listing.title} - Rs. $price/mo'
-                '${address.isNotEmpty ? ' at $address' : ''}',
-              );
-            },
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.border),
+        Semantics(
+          button: true,
+          label: 'Share this listing',
+          child: Tooltip(
+            message: 'Share this listing',
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+              child: InkWell(
                 borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-              ),
-              child: const Icon(
-                Icons.share_outlined,
-                size: 20,
-                color: AppColors.textPrimary,
+                onTap: () {
+                  final price = Formatters.amount(listing.displayPrice);
+                  final address = listing.address ?? '';
+                  final isSale = listing.isForSale;
+                  Share.share(
+                    'Check out this ${listing.roomTypeLabel} on MeroKotha: '
+                    '${listing.title} - Rs. $price${isSale ? '' : '/mo'}'
+                    '${address.isNotEmpty ? ' at $address' : ''}',
+                  );
+                },
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                  ),
+                  child: const Icon(
+                    Icons.share_outlined,
+                    size: 20,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
             ),
           ),
@@ -71,13 +79,26 @@ class RoomBottomCTA extends ConsumerWidget {
             label: listing.isAgentListed ? 'Message agent' : 'Message owner',
             height: 48,
             prefixIcon: Icons.message_outlined,
-            variant: MkButtonVariant.accent,
+            variant: MkButtonVariant.primary,
             onPressed: () {
-              if (userAsync.asData?.value == null) {
+              final me = userAsync.asData?.value;
+              if (me == null) {
                 // Remember the room so post-sign-in can resume straight
                 // into its inquiry flow instead of losing the selection.
                 ref.read(pendingInquiryProvider.notifier).set(listing);
                 showLoginSheet(context);
+                return;
+              }
+              if (listing.isOwnedBy(me.id)) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'This is your own listing — inquiries work when other seekers message you.',
+                      ),
+                    ),
+                  );
                 return;
               }
               context.push(

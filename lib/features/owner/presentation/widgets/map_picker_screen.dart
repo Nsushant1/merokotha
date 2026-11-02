@@ -13,6 +13,14 @@ class MapPickerScreen extends StatefulWidget {
   State<MapPickerScreen> createState() => _MapPickerScreenState();
 }
 
+/// Drag fires per frame: the pin (and its 5-decimal coordinate banner,
+/// ~1m resolution) only needs an update when the displayed text would
+/// change. Pure for testing.
+bool shouldUpdatePin(LatLng current, LatLng next) {
+  return (next.latitude - current.latitude).abs() >= 0.00001 ||
+      (next.longitude - current.longitude).abs() >= 0.00001;
+}
+
 class _MapPickerScreenState extends State<MapPickerScreen> {
   late LatLng _currentPin;
   late final MapController _mapController;
@@ -57,8 +65,10 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             options: MapOptions(
               initialCenter: widget.initialLocation,
               initialZoom: 15,
-              onPositionChanged: (pos, _) =>
-                  setState(() => _currentPin = pos.center),
+              onPositionChanged: (pos, _) {
+                if (!shouldUpdatePin(_currentPin, pos.center)) return;
+                setState(() => _currentPin = pos.center);
+              },
             ),
             children: [
               TileLayer(

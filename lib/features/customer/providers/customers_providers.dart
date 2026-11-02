@@ -6,8 +6,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:merokotha/shared/models/analytics_model.dart';
 import 'package:merokotha/shared/models/inquiry_model.dart';
 import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/saved_search_model.dart' show ListingSort;
+import 'package:merokotha/shared/models/saved_search_model.dart'
+    show ListingSort;
 import 'package:merokotha/features/auth/providers/auth_provider.dart';
+import 'package:merokotha/features/customer/data/customer_inquiry_repository.dart';
 import 'package:merokotha/features/customer/data/favourites_repository.dart';
 import 'package:merokotha/features/customer/data/listings_repository.dart';
 
@@ -56,6 +58,10 @@ class SearchFilterNotifier extends _$SearchFilterNotifier {
     }
   }
 
+  void setPurpose(ListingPurpose? p) => p == null
+      ? state = state.copyWith(clearPurpose: true)
+      : state = state.copyWith(purpose: p);
+
   void setFurnishing(FurnishingType? f) => f == null
       ? state = state.copyWith(clearFurnishing: true)
       : state = state.copyWith(furnishing: f);
@@ -74,8 +80,11 @@ class SearchFilterNotifier extends _$SearchFilterNotifier {
 
   void setSort(ListingSort s) => state = state.copyWith(sort: s);
 
-  void setNearby({required double lat, required double lng, double radiusKm = 5}) =>
-      state = state.copyWith(lat: lat, lng: lng, radiusKm: radiusKm);
+  void setNearby({
+    required double lat,
+    required double lng,
+    double radiusKm = 5,
+  }) => state = state.copyWith(lat: lat, lng: lng, radiusKm: radiusKm);
 
   void clearNearby() => state = state.copyWith(clearLocation: true);
 
@@ -252,5 +261,16 @@ final similarListingsProvider =
     FutureProvider.family<List<ListingModel>, String>((ref, excludeId) {
       return ref
           .watch(listingsRepositoryProvider)
-          .getSimilarListings(excludeId);
+          .getAllSimilarListings(excludeId);
     });
+
+/// Inquiries the signed-in user sent as a seeker. Provider-owned (not
+/// built inline in the screen) so the stream is created once per login
+/// instead of on every rebuild.
+final myInquiriesStreamProvider = StreamProvider<List<InquiryModel>>((ref) {
+  final user = ref.watch(authStateProvider).asData?.value;
+  if (user == null) return Stream.value(const <InquiryModel>[]);
+  return ref
+      .watch(customerInquiryRepositoryProvider)
+      .watchMyInquiries(user.uid);
+});

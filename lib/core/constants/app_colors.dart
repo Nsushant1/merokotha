@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // ── Mero Kotha brand palette (matches design.jpeg reference) ──
-  // Core brand: Primary Blue + Primary Red. Blue drives navigation,
-  // primary actions, and surfaces; red is reserved for highlights,
-  // prices, important CTAs, alerts, and selected filter states.
+  // ── Mero Kotha brand palette (refined for a calm, minimal feel) ──
+  // Core brand: Primary Blue + deep-navy gradient. Blue drives navigation,
+  // primary actions, selected states and surfaces; red is reserved for
+  // prices, For Sale badges, favourites, notification counts and alerts.
 
   // Brand Blue
   static const primary = Color(0xFF0757B8);
@@ -57,6 +57,20 @@ class AppColors {
   static const textTertiary = Color(0xFF6B8AB0);
   static const textOnPrimary = Color(0xFFFFFFFF);
 
+  /// Muted blue-grey for inactive nav icons, search hints and other
+  /// de-emphasized UI. Single source — was hard-coded as 0xFF8AA0BE
+  /// in bottom nav, theme, search and shimmer-adjacent places.
+  static const inactive = Color(0xFF8AA0BE);
+
+  /// Conversion gold for the FREE badge on the post-a-room CTA.
+  static const gold = Color(0xFFFFC93C);
+  static const goldDark = Color(0xFF7A1F0A);
+
+  /// Skeleton shimmer ramp (warm greys sit better on the blue-tinted
+  /// background than cold Material greys).
+  static const shimmerBase = Color(0xFFECEAE4);
+  static const shimmerHighlight = Color(0xFFF8F7F4);
+
   // Role aliases — one consistent brand identity app-wide.
   // Blue is the default primary; red is used for conversion CTAs.
   static const ownerPrimary = Color(0xFF0757B8);
@@ -78,8 +92,9 @@ class AppColors {
     end: Alignment.bottomRight,
   );
 
-  /// Red → dark-red gradient used for important CTAs
-  /// (Get Started, Apply Filters, Contact Owner, + FAB).
+  /// Red → dark-red gradient reserved for high-emphasis moments
+  /// (For Sale badges, destructive actions, special promos).
+  /// Primary CTAs use [brandGradient] for a calmer feel.
   static const accentGradient = LinearGradient(
     colors: [Color(0xFFFF1F2D), Color(0xFFD91424)],
     begin: Alignment.topLeft,

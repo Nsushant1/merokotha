@@ -67,7 +67,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                         chat!.listingTitle,
                         style: const TextStyle(
                           fontSize: 11,
-                          color: AppColors.grey400,
+                          color: AppColors.grey600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

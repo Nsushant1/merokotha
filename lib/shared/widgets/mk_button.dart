@@ -3,11 +3,12 @@ import 'package:merokotha/core/constants/app_colors.dart';
 import 'package:merokotha/core/constants/app_sizes.dart';
 
 enum MkButtonVariant {
-  /// Main conversion CTA — red gradient (Get Started, Apply Filters,
-  /// Contact Owner, Publish, Send Inquiry). Matches design.jpeg.
+  /// Main structural CTA — deep blue gradient (Apply, Publish, Contact,
+  /// Send Inquiry). Calm default that keeps the interface minimal.
   primary,
 
-  /// Alias of [primary] kept for existing call sites.
+  /// High-emphasis conversion CTA — red gradient. Use sparingly for
+  /// moments that need extra heat (Get Started, special promos).
   accent,
 
   /// Structural blue action (Accept, Open Chat, secondary flows).
@@ -51,13 +52,23 @@ class MkButton extends StatelessWidget {
       _ => AppColors.primary,
     };
 
+    // FittedBox keeps one-line buttons free of RenderFlex overflow when
+    // the system text scale grows (up to 200%): the label shrinks instead
+    // of punching through the fixed-height button. Normal rendering is
+    // unchanged — scaleDown only engages on overflow.
     Widget child = isLoading
-        ? SizedBox(
-            width: 19,
-            height: 19,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.2,
-              color: spinnerColor,
+        ? Semantics(
+            label: '$label, loading',
+            liveRegion: true,
+            child: ExcludeSemantics(
+              child: SizedBox(
+                width: 19,
+                height: 19,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: spinnerColor,
+                ),
+              ),
             ),
           )
         : Row(
@@ -67,7 +78,12 @@ class MkButton extends StatelessWidget {
                 Icon(prefixIcon, size: 18),
                 const SizedBox(width: 8),
               ],
-              Text(label),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, maxLines: 1),
+                ),
+              ),
             ],
           );
 
@@ -80,9 +96,43 @@ class MkButton extends StatelessWidget {
 
     switch (variant) {
       case MkButtonVariant.primary:
+        // Main CTA — structural brand blue. Calm default across the app.
+        return _TapScale(
+          onTap: isLoading ? null : onPressed,
+          child: Container(
+            width: fullWidth ? double.infinity : null,
+            height: h,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: onPressed == null && !isLoading
+                  ? null
+                  : AppColors.brandGradient,
+              color: onPressed == null && !isLoading ? AppColors.grey100 : null,
+              boxShadow: onPressed == null ? null : AppSizes.shadowButton,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: radius,
+                onTap: isLoading ? null : onPressed,
+                splashColor: Colors.white.withValues(alpha: 0.15),
+                highlightColor: Colors.white.withValues(alpha: 0.08),
+                child: Center(
+                  child: DefaultTextStyle(
+                    style: textStyle.copyWith(color: Colors.white),
+                    child: IconTheme(
+                      data: const IconThemeData(color: Colors.white),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
       case MkButtonVariant.accent:
-        // Main CTA — brand red gradient. Matches every primary
-        // button in design.jpeg.
+        // High-emphasis red CTA — use sparingly.
         return _TapScale(
           onTap: isLoading ? null : onPressed,
           child: Container(
@@ -94,7 +144,9 @@ class MkButton extends StatelessWidget {
                   ? null
                   : AppColors.accentGradient,
               color: onPressed == null && !isLoading ? AppColors.grey100 : null,
-              boxShadow: onPressed == null ? null : AppSizes.shadowAccentButton,
+              boxShadow: onPressed == null
+                  ? null
+                  : AppSizes.shadowAccentButton,
             ),
             child: Material(
               type: MaterialType.transparency,
@@ -242,6 +294,7 @@ class _TapScaleState extends State<_TapScale> {
 
   void _setPressed(bool v) {
     if (widget.onTap == null) return;
+    if (MediaQuery.disableAnimationsOf(context)) return;
     setState(() => _pressed = v);
   }
 

@@ -24,7 +24,6 @@ class AdminHomeScreen extends ConsumerWidget {
     final statsAsync = ref.watch(dashboardStatsProvider);
     final recentUsersAsync = ref.watch(recentUsersProvider);
     final recentListingsAsync = ref.watch(recentListingsProvider);
-    final pendingListings = ref.watch(pendingListingsProvider).asData?.value ?? [];
     final pendingAgents =
         ref.watch(pendingAgentApplicationsProvider).asData?.value ?? [];
     final pendingReports =
@@ -232,16 +231,6 @@ class AdminHomeScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: AdminStatCard(
-                      label: 'Pending listings',
-                      value: '${pendingListings.length}',
-                      icon: Icons.home_work_outlined,
-                      color: AppColors.warning,
-                      onTap: () => context.push(AppRoutes.adminListings),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: AdminStatCard(
                       label: 'Agent applications',
                       value: '${pendingAgents.length}',
                       icon: Icons.badge_outlined,
@@ -249,11 +238,7 @@ class AdminHomeScreen extends ConsumerWidget {
                       onTap: () => context.push(AppRoutes.adminUsers),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
+                  const SizedBox(width: 10),
                   Expanded(
                     child: AdminStatCard(
                       label: 'Pending reports',
@@ -263,7 +248,6 @@ class AdminHomeScreen extends ConsumerWidget {
                       onTap: () => context.push(AppRoutes.adminReports),
                     ),
                   ),
-                  const Spacer(),
                 ],
               ),
 
