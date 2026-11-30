@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:merokotha/core/startup/startup_gate.dart';
+import 'package:hamrokotha/core/startup/startup_gate.dart';
 
 /// Entry point is intentionally thin: paint the startup gate immediately
 /// and let it own Firebase init, session/profile resolution, first-paint

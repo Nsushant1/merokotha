@@ -1,4 +1,4 @@
-# AGENTS.md — MeroKotha
+# AGENTS.md — HamroKotha
 
 Compact context for OpenCode sessions working in this repo.
 

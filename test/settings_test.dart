@@ -2,16 +2,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/app.dart';
-import 'package:merokotha/core/i18n/localization.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/chat/providers/chat_providers.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
-import 'package:merokotha/features/notification/notification_providers.dart';
-import 'package:merokotha/features/owner/providers/owner_providers.dart';
-import 'package:merokotha/features/settings/presentation/screens/settings_screen.dart';
-import 'package:merokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/app.dart';
+import 'package:hamrokotha/core/i18n/localization.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/chat/providers/chat_providers.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/customer/providers/room_view_mode_provider.dart';
+import 'package:hamrokotha/features/notification/notification_providers.dart';
+import 'package:hamrokotha/features/owner/providers/owner_providers.dart';
+import 'package:hamrokotha/features/settings/presentation/screens/settings_screen.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
 
 /// Minimal Firebase [User] stand-in: only null-ness matters to the router
 /// guard, and [uid] to session helpers.
@@ -40,7 +40,7 @@ UserModel _testUser() => UserModel(
 ProviderContainer _signedInContainer() => ProviderContainer(
   overrides: [
     authStateProvider.overrideWith((ref) => Stream.value(_FakeUser())),
-    currentUserProvider.overrideWith((ref) async => _testUser()),
+    currentUserProvider.overrideWith((ref) => Stream.value(_testUser())),
     favouriteIdsProvider.overrideWith((ref) => Stream.value(const <String>[])),
     ownerListingsProvider.overrideWith((ref) => const Stream.empty()),
     totalUnreadProvider.overrideWith((ref) => Stream.value(0)),
@@ -51,7 +51,7 @@ ProviderContainer _signedInContainer() => ProviderContainer(
 ProviderScope _signedInScope({required Widget child}) => ProviderScope(
   overrides: [
     authStateProvider.overrideWith((ref) => Stream.value(_FakeUser())),
-    currentUserProvider.overrideWith((ref) async => _testUser()),
+    currentUserProvider.overrideWith((ref) => Stream.value(_testUser())),
     favouriteIdsProvider.overrideWith((ref) => Stream.value(const <String>[])),
     ownerListingsProvider.overrideWith((ref) => const Stream.empty()),
     totalUnreadProvider.overrideWith((ref) => Stream.value(0)),
@@ -81,7 +81,7 @@ void main() {
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('Room view'), findsOneWidget);
     expect(find.text('PRIVACY & SUPPORT'), findsOneWidget);
-    expect(find.text('About Mero Kotha'), findsOneWidget);
+    expect(find.text('About Hamro Kotha'), findsOneWidget);
   });
 
   testWidgets('room view setting flips the shared listing default', (
@@ -176,7 +176,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _signedInScope(child: const MeroKothaApp(initialLocation: '/settings')),
+      _signedInScope(child: const HamroKothaApp(initialLocation: '/settings')),
     );
     await tester.pumpAndSettle();
 
@@ -192,9 +192,9 @@ void main() {
       ProviderScope(
         overrides: [
           authStateProvider.overrideWith((ref) => Stream.value(null)),
-          currentUserProvider.overrideWith((ref) async => null),
+          currentUserProvider.overrideWith((ref) => Stream.value(null)),
         ],
-        child: const MeroKothaApp(initialLocation: '/settings'),
+        child: const HamroKothaApp(initialLocation: '/settings'),
       ),
     );
     await tester.pumpAndSettle();

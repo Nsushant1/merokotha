@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/features/auth/providers/pending_inquiry_provider.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/login_sheet.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/features/auth/providers/pending_inquiry_provider.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/login_sheet.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
 
 class RoomBottomCTA extends ConsumerWidget {
   final ListingModel listing;
@@ -51,7 +51,7 @@ class RoomBottomCTA extends ConsumerWidget {
                   final address = listing.address ?? '';
                   final isSale = listing.isForSale;
                   Share.share(
-                    'Check out this ${listing.roomTypeLabel} on MeroKotha: '
+                    'Check out this ${listing.roomTypeLabel} on HamroKotha: '
                     '${listing.title} - Rs. $price${isSale ? '' : '/mo'}'
                     '${address.isNotEmpty ? ' at $address' : ''}',
                   );

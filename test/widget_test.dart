@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/app.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/app.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
 
 /// Smoke test for the app shell.
 ///
@@ -17,9 +17,9 @@ void main() {
         // resolve to "signed out" to pick the redirect.
         overrides: [
           authStateProvider.overrideWith((ref) => Stream.value(null)),
-          currentUserProvider.overrideWith((ref) async => null),
+          currentUserProvider.overrideWith((ref) => Stream.value(null)),
         ],
-        child: const MeroKothaApp(),
+        child: const HamroKothaApp(),
       ),
     );
     await tester.pump();

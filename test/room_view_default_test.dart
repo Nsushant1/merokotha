@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/app.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
+import 'package:hamrokotha/app.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/customer/providers/room_view_mode_provider.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
 
 /// Guards Task 1: list is the default room presentation everywhere, and the
 /// manual grid/list toggle still works where offered.
@@ -23,7 +23,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authStateProvider.overrideWith((ref) => Stream.value(null)),
-        currentUserProvider.overrideWith((ref) async => null),
+        currentUserProvider.overrideWith((ref) => Stream.value(null)),
       ],
     );
     expect(container.read(roomViewModeProvider), isFalse);
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MeroKothaApp(),
+        child: const HamroKothaApp(),
       ),
     );
     await tester.pumpAndSettle();

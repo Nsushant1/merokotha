@@ -10,7 +10,7 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 
 	<key>CFBundleDisplayName</key>
-	<string>Merokotha</string>
+	<string>HamroKotha</string>
 
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
@@ -22,7 +22,7 @@
 	<string>6.0</string>
 
 	<key>CFBundleName</key>
-	<string>merokotha</string>
+	<string>HamroKotha</string>
 
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
@@ -88,10 +88,10 @@
 	<!-- ✅ Location Permissions -->
 
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MeroKotha uses your location to show rooms near you and to help you pin your listing on the map.</string>
+	<string>HamroKotha uses your location to show rooms near you and to help you pin your listing on the map.</string>
 
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>MeroKotha uses your location to show rooms near you.</string>
+	<string>HamroKotha uses your location to show rooms near you.</string>
 
 	<!-- ✅ Network Security (for map tiles) -->
 

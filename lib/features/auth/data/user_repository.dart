@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/user_model.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 part 'user_repository.g.dart';
 
@@ -56,6 +56,16 @@ class UserRepository {
     final doc = await _users.doc(uid).get();
     if (!doc.exists) return null;
     return UserModel.fromSnapshot(doc);
+  }
+
+  /// Realtime profile stream. Emits a new [UserModel] whenever the user's
+  /// document changes (e.g. an admin flips `agentStatus` to `verified`),
+  /// so role guards and the router update without a re-login or manual
+  /// refresh. Emits null when the document is missing (signed out).
+  Stream<UserModel?> watchUser(String uid) {
+    return _users.doc(uid).snapshots().map(
+      (doc) => doc.exists ? UserModel.fromSnapshot(doc) : null,
+    );
   }
 
   Future<bool> userExists(String uid) async {

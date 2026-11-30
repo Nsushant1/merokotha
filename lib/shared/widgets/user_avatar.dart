@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
 
 class UserAvatar extends StatelessWidget {
   final String? photoUrl;

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/features/chat/data/chat_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/features/chat/data/chat_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
 
 class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final ChatModel? chat;

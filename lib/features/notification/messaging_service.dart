@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 
-import 'package:merokotha/features/notification/notification_service.dart';
+import 'package:hamrokotha/features/notification/notification_service.dart';
 
 /// Data keys carried by a chat push. Must stay in sync with
 /// `functions/index.js` (`onMessageCreated`).

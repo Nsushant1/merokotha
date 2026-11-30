@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/features/customer/presentation/screens/favourites_screen.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/features/customer/presentation/screens/favourites_screen.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
 
 ListingModel _room(String id) => ListingModel(
   id: id,

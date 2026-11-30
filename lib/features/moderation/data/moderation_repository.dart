@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/report_model.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/report_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 /// Shared audit-log writer + reader for every admin decision.
 class ModerationRepository {

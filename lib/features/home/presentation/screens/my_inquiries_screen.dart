@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/chat/data/chat_repository.dart';
-import 'package:merokotha/features/customer/presentation/widgets/inquiry_status_tracker.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/owner/data/inquiry_repository.dart';
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/chat/data/chat_repository.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/inquiry_status_tracker.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/owner/data/inquiry_repository.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
 
 /// Inquiries the signed-in user sent as a seeker.
 ///

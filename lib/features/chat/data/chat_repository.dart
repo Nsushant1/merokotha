@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/providers/firebase_providers.dart';
-import 'package:merokotha/features/chat/data/chat_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/features/chat/data/chat_model.dart';
 
 part 'chat_repository.g.dart';
 

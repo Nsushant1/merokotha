@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
-import 'package:merokotha/shared/widgets/status_badge.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/shared/widgets/status_badge.dart';
 
 class InquiryCard extends StatelessWidget {
   final InquiryModel inquiry;

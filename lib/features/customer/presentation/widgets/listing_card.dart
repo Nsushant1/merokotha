@@ -1,14 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/theme/app_decorations.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/price_badge.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
-import 'package:merokotha/shared/widgets/status_badge.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/theme/app_decorations.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/price_badge.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/shared/widgets/status_badge.dart';
 
 /// Customer listing card — rebuilt on the unified card system to match
 /// landing cards exactly: white, 20px radius, hairline border, 10px

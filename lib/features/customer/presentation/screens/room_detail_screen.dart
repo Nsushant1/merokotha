@@ -3,25 +3,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/auth/providers/pending_inquiry_provider.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/moderation/presentation/report_dialog.dart';
-import 'package:merokotha/shared/widgets/contact_buttons.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/shared/widgets/login_sheet.dart';
-import 'package:merokotha/features/customer/presentation/widgets/room_photo_section.dart';
-import 'package:merokotha/features/customer/presentation/widgets/room_info_row.dart';
-import 'package:merokotha/features/customer/presentation/widgets/room_facilities_grid.dart';
-import 'package:merokotha/features/customer/presentation/widgets/room_owner_card.dart';
-import 'package:merokotha/features/customer/presentation/widgets/room_bottom_cta.dart';
-import 'package:merokotha/features/customer/presentation/widgets/more_rooms_section.dart';
-import 'package:merokotha/features/customer/presentation/widgets/room_static_map_preview.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/auth/providers/pending_inquiry_provider.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/moderation/presentation/report_dialog.dart';
+import 'package:hamrokotha/shared/widgets/contact_buttons.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/shared/widgets/login_sheet.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_photo_section.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_info_row.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_facilities_grid.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_owner_card.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_bottom_cta.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/more_rooms_section.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_static_map_preview.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 class RoomDetailScreen extends ConsumerStatefulWidget {
   final String listingId;
@@ -379,7 +379,21 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          // In-feed promo directly below the description —
+                          // same `InFeedPromoCarousel` component and promo
+                          // logic as the feed slots (Firebase live ads
+                          // first via `FirebaseInFeedPromo` at the top,
+                          // bundled promos as fallback, never an empty
+                          // gap). Uses the second bundled destination
+                          // (Floor Cleaner) so it never duplicates the
+                          // top live slot or the pinned Pitambari card
+                          // before More Rooms. Same 20px side padding via
+                          // the parent, 148px height, 12px rhythm.
+                          const SizedBox(height: 12),
+                          InFeedPromoCarousel(
+                            destinations: [inFeedPromoDestinations[1]],
+                          ),
+                          const SizedBox(height: 12),
                           MkDivider(),
 
                           MkSectionTitle('Listed by'),

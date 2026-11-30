@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/agent_application_model.dart';
-import 'package:merokotha/shared/models/user_model.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/models/agent_application_model.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 part 'admin_repository.g.dart';
 
@@ -49,7 +49,11 @@ class AdminRepository {
       _users.get(),
       _users.where('role', isEqualTo: 'owner').get(),
       _users.where('role', isEqualTo: 'customer').get(),
-      _users.where('role', isEqualTo: 'agent').get(),
+      // Agent access derives from `agentStatus == verified`, never from the
+      // legacy `role == agent` value (verified agents keep their original
+      // customer/owner role). Count verified agents so the dashboard stays
+      // accurate after approvals.
+      _users.where('agentStatus', isEqualTo: 'verified').get(),
       _users.where('isBanned', isEqualTo: true).get(),
       _listings.get(),
       _listings.where('status', isEqualTo: 'active').get(),

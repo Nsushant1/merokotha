@@ -7,14 +7,14 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/notification/notification_providers.dart';
 
-class MeroKothaApp extends ConsumerWidget {
+class HamroKothaApp extends ConsumerWidget {
   /// Where the router opens on its very first build, decided once by the
   /// startup bootstrap. Defaults to the public landing page (also used by
   /// tests), so there is never a splash route to mount or navigate away
   /// from — the first usable screen is the first screen.
   final String initialLocation;
 
-  const MeroKothaApp({
+  const HamroKothaApp({
     super.key,
     this.initialLocation = '/',
   });
@@ -33,7 +33,7 @@ class MeroKothaApp extends ConsumerWidget {
     // the whole MaterialApp on every token/routing state change.
     return _CoordinatorScope(
       child: MaterialApp.router(
-        title: 'MeroKotha',
+        title: 'HamroKotha',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         locale: Locale(localeCode),

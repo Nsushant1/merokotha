@@ -4,23 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/i18n/localization.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/customer/data/listings_repository.dart'
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/i18n/localization.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/customer/data/listings_repository.dart'
     show SearchFilter;
-import 'package:merokotha/features/customer/data/saved_searches_repository.dart';
-import 'package:merokotha/features/customer/presentation/widgets/customer_widgets.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
-import 'package:merokotha/shared/models/listing_model.dart'
+import 'package:hamrokotha/features/customer/data/saved_searches_repository.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/customer_widgets.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/customer/providers/room_view_mode_provider.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart'
     show FurnishingType, ListingModel, ListingPurpose;
-import 'package:merokotha/shared/models/saved_search_model.dart'
+import 'package:hamrokotha/shared/models/saved_search_model.dart'
     show ListingSort, SavedSearchModel;
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // ── Mero Kotha brand palette (refined for a calm, minimal feel) ──
+  // ── Hamro Kotha brand palette (refined for a calm, minimal feel) ──
   // Core brand: Primary Blue + deep-navy gradient. Blue drives navigation,
   // primary actions, selected states and surfaces; red is reserved for
   // prices, For Sale badges, favourites, notification counts and alerts.

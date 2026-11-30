@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/features/admin/presentation/widgets/admin_nav.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/moderation/data/moderation_repository.dart';
-import 'package:merokotha/shared/models/report_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/features/admin/presentation/widgets/admin_nav.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/moderation/data/moderation_repository.dart';
+import 'package:hamrokotha/shared/models/report_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
 
 /// Admin review queue for user-submitted listing reports.
 class AdminReportsScreen extends ConsumerStatefulWidget {

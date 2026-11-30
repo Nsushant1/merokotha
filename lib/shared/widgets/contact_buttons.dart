@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/features/analytics/data/analytics_repository.dart';
-import 'package:merokotha/shared/models/analytics_model.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/features/analytics/data/analytics_repository.dart';
+import 'package:hamrokotha/shared/models/analytics_model.dart';
 
 /// Public call + WhatsApp contact buttons. Rendered only for the numbers
 /// that are present. Taps are logged as analytics events.

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/features/admin/providers/admin_providers.dart';
-import 'package:merokotha/features/admin/presentation/widgets/admin_widgets.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/features/admin/providers/admin_providers.dart';
+import 'package:hamrokotha/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 class AdminInquiriesScreen extends ConsumerStatefulWidget {
   const AdminInquiriesScreen({super.key});

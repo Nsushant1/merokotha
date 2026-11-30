@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 /// Generic full-screen loading state rendered as a shimmering skeleton
 /// (a stack of card-shaped placeholders) instead of a bare spinner, so

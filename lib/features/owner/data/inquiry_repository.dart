@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:merokotha/features/notification/notification_service.dart';
+import 'package:hamrokotha/features/notification/notification_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
-import 'package:merokotha/features/chat/data/chat_repository.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/features/chat/data/chat_repository.dart';
 
 part 'inquiry_repository.g.dart';
 

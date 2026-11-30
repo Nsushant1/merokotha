@@ -5,11 +5,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/router/app_router.dart';
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/notification/messaging_service.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/router/app_router.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/notification/messaging_service.dart';
 
 part 'notification_providers.g.dart';
 

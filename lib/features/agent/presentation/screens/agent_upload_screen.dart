@@ -8,19 +8,19 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/constants/app_strings.dart';
-import 'package:merokotha/core/constants/listing_options.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/utils/photo_hint.dart';
-import 'package:merokotha/core/utils/validators.dart';
-import 'package:merokotha/features/agent/data/agent_repository.dart';
-import 'package:merokotha/features/agent/providers/agent_providers.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/owner/presentation/widgets/owner_widgets.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/constants/app_strings.dart';
+import 'package:hamrokotha/core/constants/listing_options.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/utils/photo_hint.dart';
+import 'package:hamrokotha/core/utils/validators.dart';
+import 'package:hamrokotha/features/agent/data/agent_repository.dart';
+import 'package:hamrokotha/features/agent/providers/agent_providers.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/owner/presentation/widgets/owner_widgets.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
 
 /// Agent posting flow: rooms are posted on behalf of an owner, so the
 /// real-owner name and phone are entered manually. The agent's own profile

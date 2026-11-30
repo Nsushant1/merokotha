@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
 
 class StatusBadge extends StatelessWidget {
   final String label;

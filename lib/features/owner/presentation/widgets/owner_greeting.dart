@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
 
 /// Owner dashboard greeting — unified header type:
 /// tracked uppercase eyebrow + 28px extrabold name.

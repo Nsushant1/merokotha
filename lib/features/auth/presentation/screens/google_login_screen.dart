@@ -2,16 +2,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/utils/validators.dart';
-import 'package:merokotha/features/auth/data/auth_repository.dart';
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/auth/providers/pending_inquiry_provider.dart';
-import 'package:merokotha/shared/widgets/app_back_scope.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/utils/validators.dart';
+import 'package:hamrokotha/features/auth/data/auth_repository.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/auth/providers/pending_inquiry_provider.dart';
+import 'package:hamrokotha/shared/widgets/app_back_scope.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
 
 /// Combined sign-in screen: Google one-tap plus email/password
 /// (sign in, registration, password reset). Linking between providers
@@ -222,7 +222,7 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
                         children: const [
                           TextSpan(text: 'Welcome to '),
                           TextSpan(
-                            text: 'Mero ',
+                            text: 'Hamro ',
                             style: TextStyle(color: AppColors.primary),
                           ),
                           TextSpan(

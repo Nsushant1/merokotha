@@ -6,14 +6,14 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
+import 'package:hamrokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/features/owner/providers/owner_providers.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/features/owner/providers/owner_providers.dart';
 
 class OwnerMapScreen extends ConsumerStatefulWidget {
   const OwnerMapScreen({super.key});

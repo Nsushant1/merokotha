@@ -2,21 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/theme/app_decorations.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/core/utils/responsive.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/customer/presentation/widgets/listing_card.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/theme/app_decorations.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/core/utils/responsive.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/listing_card.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_feed.dart';
+import 'package:hamrokotha/shared/widgets/firebase_ads_carousel.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/customer/providers/room_view_mode_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/user_model.dart';
-import 'package:merokotha/shared/widgets/login_sheet.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/shared/widgets/login_sheet.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 /// Shared guest guard for the favourite buttons: signed-out users get the
 /// login sheet, everyone else toggles the listing favourite.
@@ -64,6 +66,106 @@ class MoreRoomsSlivers extends ConsumerWidget {
 
         final columns = MkBreakpoints.isMobile(context) ? 2 : 3;
 
+        // Related-room ads: one in-feed promo after every 3 listings
+        // (after the 3rd, 6th, 9th, …), reusing the shared room/ad
+        // splitter so rooms are never dropped, shifted or duplicated.
+        // Sorting/filtering happen upstream in `similarListingsProvider`;
+        // this only re-slices that result. Never ends with a trailing ad.
+        final blocks = buildRoomFeedBlocks(listings, verticalChunkSize: 3);
+        final favSet = favIds.toSet();
+        var adIndex = 0;
+
+        final contentSlivers = <Widget>[];
+        for (final block in blocks) {
+          switch (block) {
+            case RoomChunkBlock(:final rooms):
+              if (rooms.isEmpty) break;
+              if (isGrid) {
+                contentSlivers.add(
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    sliver: SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 14,
+                        childAspectRatio: 0.68,
+                      ),
+                      delegate: SliverChildBuilderDelegate((ctx, i) {
+                        final listing = rooms[i];
+                        final isFav = favSet.contains(listing.id);
+                        return _RoomGridCard(
+                          key: ValueKey('more-grid-${listing.id}'),
+                          listing: listing,
+                          isFav: isFav,
+                          onFavourite: () => _toggleFavourite(
+                            context,
+                            ref,
+                            userAsync.asData?.value,
+                            listing,
+                          ),
+                          onTap: () => context.push(
+                            AppRoutes.roomDetail.replaceAll(':id', listing.id),
+                          ),
+                        );
+                      }, childCount: rooms.length),
+                    ),
+                  ),
+                );
+              } else {
+                contentSlivers.add(
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    sliver: SliverList.separated(
+                      itemCount: rooms.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (ctx, i) {
+                        final listing = rooms[i];
+                        return ListingRow(
+                          key: ValueKey('more-row-${listing.id}'),
+                          listing: listing,
+                          isFavourited: favSet.contains(listing.id),
+                          onFavourite: () => _toggleFavourite(
+                            context,
+                            ref,
+                            userAsync.asData?.value,
+                            listing,
+                          ),
+                          onTap: () => context.push(
+                            AppRoutes.roomDetail.replaceAll(':id', listing.id),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }
+              contentSlivers.add(
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+              );
+            case AdBlock():
+              // Stable key per ad position so scrolling/rebuilding never
+              // duplicates or swaps ad slots (same pattern as RoomFeedSlivers).
+              final key = ValueKey('more-rooms-ad-$adIndex');
+              adIndex++;
+              contentSlivers.add(
+                const SliverToBoxAdapter(child: SizedBox(height: 4)),
+              );
+              contentSlivers.add(
+                SliverToBoxAdapter(
+                  key: key,
+                  child: const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    child: FirebaseInFeedPromo(slot: 'home'),
+                  ),
+                ),
+              );
+              contentSlivers.add(
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+              );
+          }
+        }
+
         return SliverMainAxisGroup(
           slivers: [
             SliverToBoxAdapter(
@@ -84,55 +186,7 @@ class MoreRoomsSlivers extends ConsumerWidget {
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 14)),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              sliver: isGrid
-                  ? SliverGrid(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 14,
-                        childAspectRatio: 0.68,
-                      ),
-                      delegate: SliverChildBuilderDelegate((ctx, i) {
-                        final listing = listings[i];
-                        final isFav = favIds.contains(listing.id);
-                        return _RoomGridCard(
-                          listing: listing,
-                          isFav: isFav,
-                          onFavourite: () => _toggleFavourite(
-                            context,
-                            ref,
-                            userAsync.asData?.value,
-                            listing,
-                          ),
-                          onTap: () => context.push(
-                            AppRoutes.roomDetail.replaceAll(':id', listing.id),
-                          ),
-                        );
-                      }, childCount: listings.length),
-                    )
-                  : SliverList.separated(
-                      itemCount: listings.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (ctx, i) {
-                        final listing = listings[i];
-                        return ListingRow(
-                          listing: listing,
-                          isFavourited: favIds.contains(listing.id),
-                          onFavourite: () => _toggleFavourite(
-                            context,
-                            ref,
-                            userAsync.asData?.value,
-                            listing,
-                          ),
-                          onTap: () => context.push(
-                            AppRoutes.roomDetail.replaceAll(':id', listing.id),
-                          ),
-                        );
-                      },
-                    ),
-            ),
+            ...contentSlivers,
           ],
         );
       },
@@ -149,6 +203,7 @@ class _RoomGridCard extends StatelessWidget {
   final VoidCallback onTap;
 
   const _RoomGridCard({
+    super.key,
     required this.listing,
     required this.isFav,
     required this.onFavourite,

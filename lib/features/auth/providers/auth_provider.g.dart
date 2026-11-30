@@ -50,9 +50,9 @@ final class CurrentUserProvider
         $FunctionalProvider<
           AsyncValue<UserModel?>,
           UserModel?,
-          FutureOr<UserModel?>
+          Stream<UserModel?>
         >
-    with $FutureModifier<UserModel?>, $FutureProvider<UserModel?> {
+    with $FutureModifier<UserModel?>, $StreamProvider<UserModel?> {
   CurrentUserProvider._()
     : super(
         from: null,
@@ -69,16 +69,16 @@ final class CurrentUserProvider
 
   @$internal
   @override
-  $FutureProviderElement<UserModel?> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $StreamProviderElement<UserModel?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
-  FutureOr<UserModel?> create(Ref ref) {
+  Stream<UserModel?> create(Ref ref) {
     return currentUser(ref);
   }
 }
 
-String _$currentUserHash() => r'1eefb03ba0c7ffbb3a1b97d0f9c35260b0de5796';
+String _$currentUserHash() => r'ad28e933055339cd9f762803a72163911c9ce17e';
 
 @ProviderFor(GoogleSignInNotifier)
 final googleSignInProvider = GoogleSignInNotifierProvider._();

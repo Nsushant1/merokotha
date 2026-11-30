@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
 
-/// Central Material 3 theme — Mero Kotha visual identity.
+/// Central Material 3 theme — Hamro Kotha visual identity.
 /// Structural blue (#0757B8) drives navigation, primary actions, chips
 /// and selected states for a calm, minimal feel; brand red is reserved
 /// for prices, For Sale badges, favourites and destructive actions.

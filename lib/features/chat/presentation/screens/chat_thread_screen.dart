@@ -8,21 +8,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/chat/data/chat_model.dart';
-import 'package:merokotha/features/chat/providers/chat_providers.dart';
-import 'package:merokotha/features/owner/data/inquiry_repository.dart';
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/features/chat/presentation/widgets/chat_app_bar.dart';
-import 'package:merokotha/features/chat/presentation/widgets/chat_message_bubble.dart';
-import 'package:merokotha/features/chat/presentation/widgets/chat_date_divider.dart';
-import 'package:merokotha/features/chat/presentation/widgets/chat_input_bar.dart';
-import 'package:merokotha/features/notification/messaging_service.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/chat/data/chat_model.dart';
+import 'package:hamrokotha/features/chat/providers/chat_providers.dart';
+import 'package:hamrokotha/features/owner/data/inquiry_repository.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/features/chat/presentation/widgets/chat_app_bar.dart';
+import 'package:hamrokotha/features/chat/presentation/widgets/chat_message_bubble.dart';
+import 'package:hamrokotha/features/chat/presentation/widgets/chat_date_divider.dart';
+import 'package:hamrokotha/features/chat/presentation/widgets/chat_input_bar.dart';
+import 'package:hamrokotha/features/notification/messaging_service.dart';
 
 class ChatThreadScreen extends ConsumerStatefulWidget {
   final String chatId;

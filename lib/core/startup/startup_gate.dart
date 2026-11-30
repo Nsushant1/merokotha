@@ -6,18 +6,18 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/app.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/startup/app_bootstrap.dart';
-import 'package:merokotha/features/admin/providers/ads_providers.dart';
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/notification/messaging_service.dart';
-import 'package:merokotha/features/notification/notification_service.dart';
-import 'package:merokotha/features/owner/providers/owner_providers.dart';
-import 'package:merokotha/firebase_options.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/app.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/startup/app_bootstrap.dart';
+import 'package:hamrokotha/features/admin/providers/ads_providers.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/notification/messaging_service.dart';
+import 'package:hamrokotha/features/notification/notification_service.dart';
+import 'package:hamrokotha/features/owner/providers/owner_providers.dart';
+import 'package:hamrokotha/firebase_options.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
 
 /// Single startup gate: the only loading experience in the app.
 ///
@@ -169,9 +169,9 @@ class _StartupGateState extends State<StartupGate> {
     if (result != null) {
       // One transition: the gate is replaced by the app already positioned
       // at its destination. Nothing navigates afterward.
-      return MeroKothaApp(initialLocation: result.initialLocation);
+      return HamroKothaApp(initialLocation: result.initialLocation);
     }
-    // The gate renders before MeroKothaApp (and its MaterialApp) exists,
+    // The gate renders before HamroKothaApp (and its MaterialApp) exists,
     // so the splash/error views get a minimal MaterialApp ancestor for
     // Directionality, MediaQuery and the Material scaffold underneath.
     return MaterialApp(
@@ -224,7 +224,7 @@ class _SplashView extends StatelessWidget {
           ),
           SafeArea(
             child: Semantics(
-              label: 'Loading MeroKotha',
+              label: 'Loading HamroKotha',
               child: Column(
                 children: [
                   const Spacer(flex: 3),
@@ -253,7 +253,7 @@ class _SplashView extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Mero Kotha',
+                    'Hamro Kotha',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 32,
@@ -335,7 +335,7 @@ class _InitErrorView extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  "Couldn't start MeroKotha",
+                  "Couldn't start HamroKotha",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 20,

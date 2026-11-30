@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/agent/presentation/widgets/agent_bottom_nav.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/auth/providers/pending_inquiry_provider.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/agent/presentation/widgets/agent_bottom_nav.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/auth/providers/pending_inquiry_provider.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
 
 /// Agent profile: verification status, browsing shortcut, sign out.
 /// Verified agents reach the shared home via Browse; there is no role to

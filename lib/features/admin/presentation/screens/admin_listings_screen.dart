@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/features/admin/presentation/widgets/admin_widgets.dart';
-import 'package:merokotha/features/admin/providers/admin_providers.dart';
-import 'package:merokotha/features/moderation/presentation/admin_review_sheet.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:hamrokotha/features/admin/providers/admin_providers.dart';
+import 'package:hamrokotha/features/moderation/presentation/admin_review_sheet.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 class AdminListingsScreen extends ConsumerStatefulWidget {
   const AdminListingsScreen({super.key});

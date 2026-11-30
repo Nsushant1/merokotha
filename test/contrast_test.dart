@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-/// Automated WCAG 2.2 AA guard for the MeroKotha palette.
+/// Automated WCAG 2.2 AA guard for the HamroKotha palette.
 ///
 /// Pure-Dart relative-luminance math (same algorithm as
 /// `contrast_check.dart`, whose full 20-pair table — including the known

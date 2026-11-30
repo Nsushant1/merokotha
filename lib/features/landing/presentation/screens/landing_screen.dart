@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/utils/responsive.dart';
-import 'package:merokotha/features/customer/presentation/widgets/room_feed.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_category_row.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_listing_cards.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_search_bar.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_theme.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/utils/responsive.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/room_feed.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/customer/providers/room_view_mode_provider.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_category_row.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_listing_cards.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_search_bar.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_theme.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 class LandingScreen extends ConsumerStatefulWidget {
   const LandingScreen({super.key});
@@ -264,7 +264,7 @@ class _LandingHeader extends StatelessWidget {
                     ),
                     children: const [
                       TextSpan(
-                        text: 'Mero ',
+                        text: 'Hamro ',
                         style: TextStyle(color: AppColors.primary),
                       ),
                       TextSpan(

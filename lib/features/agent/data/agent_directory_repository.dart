@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 /// Public projection of a verified agent, stored at `agentsPublic/{uid}`.
 /// Field names mirror the website schema — confirm against the web app

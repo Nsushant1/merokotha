@@ -1,4 +1,4 @@
-# Android Release Checklist — MeroKotha
+# Android Release Checklist — HamroKotha
 
 Manual, ordered checklist for the release manager. Nothing here runs
 automatically; every Firebase Console step must be done by a human with

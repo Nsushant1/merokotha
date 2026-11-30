@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/i18n/localization.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/chat/providers/chat_providers.dart';
-import 'package:merokotha/shared/widgets/mk_bottom_nav.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/i18n/localization.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/chat/providers/chat_providers.dart';
+import 'package:hamrokotha/shared/widgets/mk_bottom_nav.dart';
 
 // Index map: 0 = Home, 1 = Saved, 2 = My Listings, 3 = Messages,
 // 4 = Profile. Shared by every regular user: browsing and posting are

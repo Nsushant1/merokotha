@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/home/data/agent_application_repository.dart';
-import 'package:merokotha/shared/models/agent_application_model.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/home/data/agent_application_repository.dart';
+import 'package:hamrokotha/shared/models/agent_application_model.dart';
 
 part 'agent_application_providers.g.dart';
 

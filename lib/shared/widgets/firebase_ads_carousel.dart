@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/admin/providers/ads_providers.dart';
-import 'package:merokotha/shared/models/ad_model.dart';
-import 'package:merokotha/shared/widgets/promo_banner_carousel.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/admin/providers/ads_providers.dart';
+import 'package:hamrokotha/shared/models/ad_model.dart';
+import 'package:hamrokotha/shared/widgets/promo_banner_carousel.dart';
 
 /// Opens an ad destination: listing detail, external URL, or nothing.
 Future<void> openAd(BuildContext context, AdModel ad) async {

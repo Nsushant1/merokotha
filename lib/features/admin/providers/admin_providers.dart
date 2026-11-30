@@ -1,10 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/agent_application_model.dart';
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/user_model.dart';
-import 'package:merokotha/features/admin/data/admin_repository.dart';
+import 'package:hamrokotha/shared/models/agent_application_model.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/features/admin/data/admin_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'admin_providers.g.dart';

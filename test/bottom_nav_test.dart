@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/agent/presentation/widgets/agent_bottom_nav.dart';
-import 'package:merokotha/features/chat/providers/chat_providers.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/agent/presentation/widgets/agent_bottom_nav.dart';
+import 'package:hamrokotha/features/chat/providers/chat_providers.dart';
+import 'package:hamrokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 
 /// Guards the P0-7 bottom-navigation contract: every tab switch must land
 /// on its own route via `go` (stack-replacing), and the agent center action

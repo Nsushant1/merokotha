@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/utils/responsive.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/firebase_ads_carousel.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/utils/responsive.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_toggle_view.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/firebase_ads_carousel.dart';
 
 import 'listing_card.dart';
 

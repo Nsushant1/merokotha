@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_theme.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_theme.dart';
 
 class LandingToggleView extends StatelessWidget {
   final bool isGrid;

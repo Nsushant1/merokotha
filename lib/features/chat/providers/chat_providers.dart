@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/chat/data/chat_model.dart';
-import 'package:merokotha/features/chat/data/chat_repository.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/chat/data/chat_model.dart';
+import 'package:hamrokotha/features/chat/data/chat_repository.dart';
 
 part 'chat_providers.g.dart';
 

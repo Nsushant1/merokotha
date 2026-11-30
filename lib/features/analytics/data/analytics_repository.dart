@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/shared/models/analytics_model.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/shared/models/analytics_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 /// Cap on events pulled for client-side aggregation. Dashboards aggregate
 /// in memory; for very large platforms this should move to Cloud Functions

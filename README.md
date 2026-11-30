@@ -1,4 +1,4 @@
-# MeroKotha
+# HamroKotha
 
 Find and list rental rooms in Nepal. Single-package Flutter app with a
 Firebase backend (Firestore, Auth via Google sign-in, Storage, Cloud

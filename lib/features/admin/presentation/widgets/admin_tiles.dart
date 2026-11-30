@@ -1,12 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/features/admin/presentation/widgets/admin_nav.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/user_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/features/admin/presentation/widgets/admin_nav.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
 
 class AdminUserTile extends StatelessWidget {
   final UserModel user;

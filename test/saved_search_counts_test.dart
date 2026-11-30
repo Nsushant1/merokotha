@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/features/customer/data/saved_searches_repository.dart';
-import 'package:merokotha/features/customer/presentation/screens/saved_searches_screen.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/saved_search_model.dart';
+import 'package:hamrokotha/features/customer/data/saved_searches_repository.dart';
+import 'package:hamrokotha/features/customer/presentation/screens/saved_searches_screen.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/saved_search_model.dart';
 
 SavedSearchModel _search({String id = 's1', DateTime? lastCheckedAt}) =>
     SavedSearchModel(

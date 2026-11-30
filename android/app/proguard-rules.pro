@@ -1,4 +1,4 @@
-# MeroKotha release ProGuard/R8 rules.
+# HamroKotha release ProGuard/R8 rules.
 # Referenced by android/app/build.gradle.kts. Minify is currently disabled,
 # but these rules prevent R8 from breaking Google Sign-In / Firebase Auth
 # if minify/shrink is ever enabled for release builds.

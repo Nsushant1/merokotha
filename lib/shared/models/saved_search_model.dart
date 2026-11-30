@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
 
 /// Sort options for advanced search. Values are persisted in saved searches.
 enum ListingSort { newest, priceAsc, priceDesc, mostViewed, nearest }

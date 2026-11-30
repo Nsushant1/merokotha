@@ -7,22 +7,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/i18n/localization.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/utils/validators.dart';
-import 'package:merokotha/features/auth/data/auth_repository.dart';
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/auth/providers/pending_inquiry_provider.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/owner/providers/owner_providers.dart';
-import 'package:merokotha/shared/models/user_model.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
-import 'package:merokotha/shared/widgets/mk_text_field.dart';
-import 'package:merokotha/shared/widgets/profile_section.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/i18n/localization.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/utils/validators.dart';
+import 'package:hamrokotha/features/auth/data/auth_repository.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/auth/providers/pending_inquiry_provider.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/home/providers/agent_application_providers.dart';
+import 'package:hamrokotha/features/owner/providers/owner_providers.dart';
+import 'package:hamrokotha/shared/models/agent_application_model.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/shared/widgets/mk_text_field.dart';
+import 'package:hamrokotha/shared/widgets/profile_section.dart';
+import 'package:hamrokotha/features/home/presentation/widgets/home_bottom_nav.dart';
 
 /// Single profile for every regular user.
 ///
@@ -186,7 +188,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
     if (confirm != true || !mounted) return;
-    signOutAndClearSession(ref);
+    await signOutAndClearSession(ref);
     if (mounted) context.go(AppRoutes.login);
   }
 
@@ -746,12 +748,18 @@ class _LinkAccountsTileState extends ConsumerState<_LinkAccountsTile> {
 /// none → "Become an Agent" (application form);
 /// pending → review status (application screen);
 /// verified → open the Agent interface.
-class _AgentTile extends StatelessWidget {
+class _AgentTile extends ConsumerWidget {
   final UserModel user;
   const _AgentTile({required this.user});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // `users.agentStatus` stays `none` while an application is pending
+    // (self-write is rules-forbidden), so the review state is derived from
+    // the live `agentApplications/{uid}` document instead.
+    final appAsync = ref.watch(myAgentApplicationProvider);
+    final isPending =
+        appAsync.asData?.value?.status == AgentApplicationStatus.pending;
     switch (user.agentStatus) {
       case AgentStatus.verified:
         return ProfileSettingsTile(
@@ -774,6 +782,17 @@ class _AgentTile extends StatelessWidget {
           onTap: () => context.push(AppRoutes.applyAgent),
         );
       case AgentStatus.none:
+        if (isPending) {
+          return ProfileSettingsTile(
+            icon: Icons.hourglass_top_rounded,
+            label: 'Agent application under review',
+            trailing: const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.grey400,
+            ),
+            onTap: () => context.push(AppRoutes.applyAgent),
+          );
+        }
         return ProfileSettingsTile(
           icon: Icons.badge_outlined,
           label: 'Become an Agent',

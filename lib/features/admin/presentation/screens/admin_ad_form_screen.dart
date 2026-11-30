@@ -7,13 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/features/admin/presentation/widgets/admin_nav.dart';
-import 'package:merokotha/features/admin/providers/ads_providers.dart';
-import 'package:merokotha/shared/models/ad_model.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
-import 'package:merokotha/shared/widgets/mk_text_field.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/features/admin/presentation/widgets/admin_nav.dart';
+import 'package:hamrokotha/features/admin/providers/ads_providers.dart';
+import 'package:hamrokotha/shared/models/ad_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/shared/widgets/mk_text_field.dart';
 
 class AdminAdFormScreen extends ConsumerStatefulWidget {
   final AdModel? ad;

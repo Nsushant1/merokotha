@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 part 'auth_repository.g.dart';
 

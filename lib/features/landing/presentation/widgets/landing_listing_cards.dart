@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/theme/app_decorations.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_theme.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/theme/app_decorations.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_theme.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
 
 /// Public listing cards — rebuilt on the unified card system:
 /// white surface, 20px radius, hairline border, soft shadow,

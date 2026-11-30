@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
 
 class PriceRangeSlider extends StatefulWidget {
   final double? minValue;

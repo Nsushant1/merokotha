@@ -4,9 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/app.dart';
-import 'package:merokotha/core/router/app_router.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/app.dart';
+import 'package:hamrokotha/core/router/app_router.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
 
 /// Guards the auth-redirect contract fixed for the sign-in navigation loop:
 ///
@@ -20,7 +20,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authStateProvider.overrideWith((ref) => authEvents.stream),
-        currentUserProvider.overrideWith((ref) async => null),
+        currentUserProvider.overrideWith((ref) => Stream.value(null)),
       ],
     );
     addTearDown(container.dispose);
@@ -48,9 +48,9 @@ void main() {
       ProviderScope(
         overrides: [
           authStateProvider.overrideWith((ref) => Stream.value(null)),
-          currentUserProvider.overrideWith((ref) async => null),
+          currentUserProvider.overrideWith((ref) => Stream.value(null)),
         ],
-        child: const MeroKothaApp(initialLocation: '/home'),
+        child: const HamroKothaApp(initialLocation: '/home'),
       ),
     );
     await tester.pumpAndSettle();
@@ -73,9 +73,9 @@ void main() {
       ProviderScope(
         overrides: [
           authStateProvider.overrideWith((ref) => Stream.value(null)),
-          currentUserProvider.overrideWith((ref) async => null),
+          currentUserProvider.overrideWith((ref) => Stream.value(null)),
         ],
-        child: const MeroKothaApp(initialLocation: '/login'),
+        child: const HamroKothaApp(initialLocation: '/login'),
       ),
     );
     await tester.pumpAndSettle();

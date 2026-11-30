@@ -1,10 +1,10 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/features/auth/data/auth_repository.dart';
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/features/auth/data/auth_repository.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
 
 /// Room a logged-out guest tapped "Message Owner" on.
 ///

@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/customer/providers/room_view_mode_provider.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/constants/listing_options.dart';
-import 'package:merokotha/core/i18n/localization.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/core/theme/app_decorations.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/home/providers/agent_application_providers.dart';
-import 'package:merokotha/shared/models/agent_application_model.dart';
-import 'package:merokotha/features/customer/presentation/widgets/customer_widgets.dart';
-import 'package:merokotha/features/owner/providers/owner_providers.dart';
-import 'package:merokotha/features/owner/presentation/widgets/owner_widgets.dart';
-import 'package:merokotha/features/home/presentation/widgets/home_bottom_nav.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/constants/listing_options.dart';
+import 'package:hamrokotha/core/i18n/localization.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/core/theme/app_decorations.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/home/providers/agent_application_providers.dart';
+import 'package:hamrokotha/shared/models/agent_application_model.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/customer_widgets.dart';
+import 'package:hamrokotha/features/owner/providers/owner_providers.dart';
+import 'package:hamrokotha/features/owner/presentation/widgets/owner_widgets.dart';
+import 'package:hamrokotha/features/home/presentation/widgets/home_bottom_nav.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 /// Shared home for every regular user.
 ///
@@ -179,7 +179,7 @@ class _HeaderSlivers extends ConsumerWidget {
                       ),
                       children: [
                         TextSpan(
-                          text: 'Mero ',
+                          text: 'Hamro ',
                           style: TextStyle(color: AppColors.primary),
                         ),
                         TextSpan(

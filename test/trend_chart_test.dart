@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/features/analytics/presentation/analytics_widgets.dart';
-import 'package:merokotha/shared/models/analytics_model.dart';
+import 'package:hamrokotha/features/analytics/presentation/analytics_widgets.dart';
+import 'package:hamrokotha/shared/models/analytics_model.dart';
 
 /// Guards the P0-9 TrendChart empty-points fix: an empty trend must render
 /// an explanatory state instead of crashing on `points.first/last`.

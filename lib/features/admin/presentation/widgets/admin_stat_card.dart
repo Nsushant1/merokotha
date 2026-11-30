@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/theme/app_decorations.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/theme/app_decorations.dart';
 
 class AdminStatCard extends StatelessWidget {
   final String label;

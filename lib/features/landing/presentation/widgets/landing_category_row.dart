@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/listing_options.dart';
-import 'package:merokotha/shared/widgets/mk_chip.dart';
+import 'package:hamrokotha/core/constants/listing_options.dart';
+import 'package:hamrokotha/shared/widgets/mk_chip.dart';
 
 /// Horizontal category filter — unified [MkChip] pill system.
 /// API unchanged: [selected] + [onSelect] behave exactly as before.

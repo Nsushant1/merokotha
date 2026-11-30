@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:merokotha/features/auth/data/auth_repository.dart';
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/features/auth/data/auth_repository.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_provider.g.dart';
@@ -14,13 +14,13 @@ Stream<User?> authState(Ref ref) {
 }
 
 @riverpod
-Future<UserModel?> currentUser(Ref ref) async {
+Stream<UserModel?> currentUser(Ref ref) {
   final firebaseUser = ref
       .watch(authStateProvider)
       .whenData((data) => data)
       .value;
-  if (firebaseUser == null) return null;
-  return ref.watch(userRepositoryProvider).getUser(firebaseUser.uid);
+  if (firebaseUser == null) return Stream.value(null);
+  return ref.watch(userRepositoryProvider).watchUser(firebaseUser.uid);
 }
 
 class GoogleSignInState {

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/features/chat/presentation/widgets/chat_input_bar.dart';
-import 'package:merokotha/features/customer/presentation/widgets/inquiry_status_tracker.dart';
-import 'package:merokotha/shared/widgets/login_sheet.dart';
-import 'package:merokotha/shared/widgets/mk_button.dart';
-import 'package:merokotha/shared/widgets/mk_map_button.dart';
-import 'package:merokotha/shared/widgets/mk_search_field.dart';
-import 'package:merokotha/shared/widgets/mk_section_title.dart';
-import 'package:merokotha/shared/widgets/price_badge.dart';
+import 'package:hamrokotha/features/chat/presentation/widgets/chat_input_bar.dart';
+import 'package:hamrokotha/features/customer/presentation/widgets/inquiry_status_tracker.dart';
+import 'package:hamrokotha/shared/widgets/login_sheet.dart';
+import 'package:hamrokotha/shared/widgets/mk_button.dart';
+import 'package:hamrokotha/shared/widgets/mk_map_button.dart';
+import 'package:hamrokotha/shared/widgets/mk_search_field.dart';
+import 'package:hamrokotha/shared/widgets/mk_section_title.dart';
+import 'package:hamrokotha/shared/widgets/price_badge.dart';
 
 Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 

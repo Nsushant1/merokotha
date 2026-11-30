@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
 
 /// Lightweight shimmer sweep, no external dependency.
 /// Wrap any skeleton-shaped box (grey rounded container) with this

@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/saved_search_model.dart' show ListingSort;
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/saved_search_model.dart' show ListingSort;
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 part 'listings_repository.g.dart';
 

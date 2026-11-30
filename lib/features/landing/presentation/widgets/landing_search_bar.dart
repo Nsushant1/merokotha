@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/features/landing/presentation/widgets/landing_theme.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/features/landing/presentation/widgets/landing_theme.dart';
 
 /// Public search input — polished card matching the landing visual system.
 ///

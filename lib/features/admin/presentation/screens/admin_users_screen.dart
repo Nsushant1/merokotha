@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/admin/presentation/widgets/admin_widgets.dart';
-import 'package:merokotha/features/admin/providers/admin_providers.dart';
-import 'package:merokotha/shared/models/user_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
-import 'package:merokotha/shared/widgets/shimmer_loading.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:hamrokotha/features/admin/providers/admin_providers.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/shared/widgets/shimmer_loading.dart';
 
 class AdminUsersScreen extends ConsumerStatefulWidget {
   const AdminUsersScreen({super.key});
@@ -42,12 +42,16 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     });
   }
 
-  bool _matchesFilter(UserModel u) {
+  bool _matchesFilter(UserModel u, Set<String> pendingIds) {
     switch (_filter) {
       case _UserFilter.all:
         return true;
       case _UserFilter.pendingAgents:
-        return u.agentStatus == AgentStatus.pending;
+        // Applicant `users.agentStatus` stays `none` until an admin
+        // approves (self-write is rules-forbidden), so pending is derived
+        // from the live `agentApplications` queue, not from the user doc.
+        // Verified agents keep matching via `agentStatus` below.
+        return pendingIds.contains(u.id);
       case _UserFilter.verifiedAgents:
         return u.agentStatus == AgentStatus.verified;
       case _UserFilter.banned:
@@ -59,6 +63,15 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   Widget build(BuildContext context) {
     final usersAsync = ref.watch(searchedUsersProvider);
     final query = ref.watch(userSearchProvider);
+    // Live pending-application ids for the "Pending agents" chip.
+    final pendingIds =
+        ref
+            .watch(pendingAgentApplicationsProvider)
+            .asData
+            ?.value
+            .map((a) => a.uid)
+            .toSet() ??
+        const <String>{};
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -179,12 +192,23 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               ),
               error: (e, _) => MkErrorWidget(message: e.toString()),
               data: (all) {
-                final users = all.where(_matchesFilter).toList();
+                final users = all
+                    .where((u) => _matchesFilter(u, pendingIds))
+                    .toList();
                 if (users.isEmpty) {
+                  final isPendingEmpty =
+                      query.isEmpty &&
+                      _filter == _UserFilter.pendingAgents;
                   return MkEmptyState(
-                    title: query.isNotEmpty ? 'No users found' : 'No users yet',
+                    title: query.isNotEmpty
+                        ? 'No users found'
+                        : isPendingEmpty
+                        ? 'No pending applications'
+                        : 'No users yet',
                     subtitle: query.isNotEmpty
                         ? 'Try a different name or phone number'
+                        : isPendingEmpty
+                        ? 'New agent applications will appear here'
                         : 'Users will appear here after they sign up',
                     icon: Icons.people_outline_rounded,
                   );

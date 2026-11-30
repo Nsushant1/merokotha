@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/core/utils/formatters.dart';
-import 'package:merokotha/features/admin/providers/ads_providers.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/customer/presentation/screens/room_detail_screen.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/widgets/mk_widgets.dart';
+import 'package:hamrokotha/core/utils/formatters.dart';
+import 'package:hamrokotha/features/admin/providers/ads_providers.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/customer/presentation/screens/room_detail_screen.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/widgets/mk_widgets.dart';
 
 ListingModel _testListing() => ListingModel(
   id: 'r1',
@@ -43,7 +43,7 @@ void main() {
           'r1',
         ).overrideWith((ref) => Future.value(const <ListingModel>[])),
         favouriteIdsProvider.overrideWith((ref) => Stream.value(const [])),
-        currentUserProvider.overrideWith((ref) async => null),
+        currentUserProvider.overrideWith((ref) => Stream.value(null)),
         activeAdsProvider('home').overrideWith((ref) => Stream.value(const [])),
       ],
     );

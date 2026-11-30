@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:merokotha/features/analytics/data/analytics_repository.dart';
-import 'package:merokotha/features/owner/data/inquiry_repository.dart';
+import 'package:hamrokotha/features/analytics/data/analytics_repository.dart';
+import 'package:hamrokotha/features/owner/data/inquiry_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/analytics_model.dart';
-import 'package:merokotha/shared/models/inquiry_model.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
-import 'package:merokotha/shared/models/saved_search_model.dart'
+import 'package:hamrokotha/shared/models/analytics_model.dart';
+import 'package:hamrokotha/shared/models/inquiry_model.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/shared/models/saved_search_model.dart'
     show ListingSort;
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/customer/data/customer_inquiry_repository.dart';
-import 'package:merokotha/features/customer/data/favourites_repository.dart';
-import 'package:merokotha/features/customer/data/listings_repository.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/customer/data/customer_inquiry_repository.dart';
+import 'package:hamrokotha/features/customer/data/favourites_repository.dart';
+import 'package:hamrokotha/features/customer/data/listings_repository.dart';
 
 part 'customers_providers.g.dart';
 

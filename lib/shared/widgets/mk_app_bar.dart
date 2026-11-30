@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
 
 /// Top bar matching design.jpeg list screens: white with hairline bottom,
 /// 40px circular back button, centered 17px w800 dark title, optional

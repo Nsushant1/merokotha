@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/shared/models/user_model.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/shared/models/user_model.dart';
 
 /// Result of the one-time startup bootstrap.
 ///

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/i18n/localization.dart';
-import 'package:merokotha/core/router/app_routes.dart';
-import 'package:merokotha/features/auth/providers/pending_inquiry_provider.dart';
-import 'package:merokotha/features/customer/providers/room_view_mode_provider.dart';
-import 'package:merokotha/features/notification/notification_providers.dart';
-import 'package:merokotha/shared/widgets/mk_app_bar.dart';
-import 'package:merokotha/shared/widgets/profile_section.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/i18n/localization.dart';
+import 'package:hamrokotha/core/router/app_routes.dart';
+import 'package:hamrokotha/features/auth/providers/pending_inquiry_provider.dart';
+import 'package:hamrokotha/features/customer/providers/room_view_mode_provider.dart';
+import 'package:hamrokotha/features/notification/notification_providers.dart';
+import 'package:hamrokotha/shared/widgets/mk_app_bar.dart';
+import 'package:hamrokotha/shared/widgets/profile_section.dart';
 
 /// App settings. Every row performs its real action — account info opens the
 /// editable profile, sign-out ends the session, the push switch registers /

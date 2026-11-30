@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/features/owner/presentation/widgets/owner_widgets.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/features/owner/presentation/widgets/owner_widgets.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
 
 /// Rent / Sale selector shared by the owner and agent listing forms.
 ///

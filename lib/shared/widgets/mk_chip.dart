@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/theme/app_decorations.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/theme/app_decorations.dart';
 
 /// Selectable pill:
 /// unselected white with hairline border + dark text (40px tall),

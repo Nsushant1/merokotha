@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:merokotha/features/admin/providers/ads_providers.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
-import 'package:merokotha/features/customer/providers/customers_providers.dart';
-import 'package:merokotha/features/home/presentation/screens/home_screen.dart';
-import 'package:merokotha/features/owner/providers/owner_providers.dart';
-import 'package:merokotha/shared/models/listing_model.dart';
+import 'package:hamrokotha/features/admin/providers/ads_providers.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/customer/providers/customers_providers.dart';
+import 'package:hamrokotha/features/home/presentation/screens/home_screen.dart';
+import 'package:hamrokotha/features/owner/providers/owner_providers.dart';
+import 'package:hamrokotha/shared/models/listing_model.dart';
 
 ListingModel _room(String id) => ListingModel(
   id: id,
@@ -34,7 +34,7 @@ ListingModel _room(String id) => ListingModel(
 Widget _harness({required List<ListingModel> listings}) {
   return ProviderScope(
     overrides: [
-      currentUserProvider.overrideWith((ref) async => null),
+      currentUserProvider.overrideWith((ref) => Stream.value(null)),
       activeListingsProvider.overrideWith((ref) => Stream.value(listings)),
       favouriteIdsProvider.overrideWith((ref) => Stream.value(const [])),
       ownerListingsProvider.overrideWith((ref) => Stream.value(const [])),
@@ -55,7 +55,7 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (w) =>
-            w is RichText && w.text.toPlainText() == 'Mero Kotha',
+            w is RichText && w.text.toPlainText() == 'Hamro Kotha',
       ),
       findsOneWidget,
     );
@@ -85,7 +85,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) async => null),
+          currentUserProvider.overrideWith((ref) => Stream.value(null)),
           activeListingsProvider.overrideWith(
             (ref) => Stream.value([_room('r1')]),
           ),

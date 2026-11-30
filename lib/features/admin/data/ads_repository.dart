@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/ad_model.dart';
-import 'package:merokotha/shared/providers/firebase_providers.dart';
+import 'package:hamrokotha/shared/models/ad_model.dart';
+import 'package:hamrokotha/shared/providers/firebase_providers.dart';
 
 part 'ads_repository.g.dart';
 

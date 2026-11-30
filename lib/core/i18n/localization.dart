@@ -2,8 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:merokotha/features/auth/data/user_repository.dart';
-import 'package:merokotha/features/auth/providers/auth_provider.dart';
+import 'package:hamrokotha/features/auth/data/user_repository.dart';
+import 'package:hamrokotha/features/auth/providers/auth_provider.dart';
 
 /// English/Nepali string tables. Missing keys fall back to English, and a
 /// missing English entry falls back to the key itself — the app never
@@ -58,9 +58,9 @@ class L {
       'settings_list': 'List',
       'settings_grid': 'Grid',
       'settings_support': 'Privacy & Support',
-      'settings_about': 'About Mero Kotha',
+      'settings_about': 'About Hamro Kotha',
       'settings_about_body':
-          'Mero Kotha helps you find and list rental rooms across Nepal.',
+          'Hamro Kotha helps you find and list rental rooms across Nepal.',
       'settings_version': 'App version',
       // Home / search (only keys actually looked up via tr()/L.t)
       'home_search_hint': 'Search by location, property type...',

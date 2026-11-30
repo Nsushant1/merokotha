@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:merokotha/core/constants/app_colors.dart';
-import 'package:merokotha/core/constants/app_sizes.dart';
-import 'package:merokotha/core/theme/app_decorations.dart';
-import 'package:merokotha/shared/models/analytics_model.dart';
+import 'package:hamrokotha/core/constants/app_colors.dart';
+import 'package:hamrokotha/core/constants/app_sizes.dart';
+import 'package:hamrokotha/core/theme/app_decorations.dart';
+import 'package:hamrokotha/shared/models/analytics_model.dart';
 
 /// Small stat tile for analytics dashboards.
 class AnalyticsStatCard extends StatelessWidget {

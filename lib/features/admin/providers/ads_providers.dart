@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:merokotha/shared/models/ad_model.dart';
-import 'package:merokotha/features/admin/data/ads_repository.dart';
+import 'package:hamrokotha/shared/models/ad_model.dart';
+import 'package:hamrokotha/features/admin/data/ads_repository.dart';
 
 part 'ads_providers.g.dart';
 
